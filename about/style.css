@@ -1,0 +1,137 @@
+    .profile-card,
+    .profile-card * {
+      box-sizing: border-box;
+    }
+
+    .profile-card {
+      /* 背景は指定しない（既存ページの背景がそのまま見える） */
+      color: #1d1d1f;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+        "Hiragino Sans", "Noto Sans JP", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 56px;
+      max-width: 960px;
+      text-align: left;
+    }
+
+    /* 左：大きな丸いアイコン */
+    .profile-card .profile__icon {
+      flex-shrink: 0;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #e5e5e7;
+    }
+
+    .profile-card .profile__icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 右：テキスト */
+    .profile-card .midashi {
+      flex: 1;
+    }
+
+    .profile-card .midashi h1 {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+        "Hiragino Sans", "Noto Sans JP", sans-serif;
+      font-size: 40px;
+      font-weight: 300;
+      letter-spacing: -0.01em;
+      color: #1d1d1f;
+      margin: 20px 0 0 0;
+      line-height: 1.2;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .profile-card .profile__list {
+      margin: 32px 0 0 0;
+      border-top: 1px solid #d2d2d7;
+    }
+
+    .profile-card .profile__row {
+      display: flex;
+      justify-content: flex-start;
+      gap: 24px;
+      padding: 16px 0;
+      border-bottom: 1px solid #d2d2d7;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .profile-card .profile__label {
+      width: 96px;
+      flex-shrink: 0;
+      margin: 0;
+      color: #86868b;
+      font-size: 13px;
+      padding-top: 2px;
+    }
+
+    .profile-card .profile__value {
+      margin: 0;
+      color: #1d1d1f;
+    }
+
+    /* スマホ：縦積み（左詰めのまま） */
+    @media (max-width: 720px) {
+      .profile-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 40px;
+      }
+
+      .profile-card .profile__icon {
+        width: 240px;
+        height: 240px;
+      }
+
+      .profile-card .midashi {
+        width: 100%;
+      }
+
+      .profile-card .midashi h1 {
+        font-size: 32px;
+      }
+    }
+
+
+    /*自分の使ってるもののとこの表*/
+　
+ body {
+  margin: 0;
+  padding: 24px;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  color: #1d1d1f;
+  -webkit-font-smoothing: antialiased;
+}
+
+table {
+  margin-bottom: 24px;
+  width: 100%;
+  max-width: 720px;
+  border-collapse: collapse;
+  font-size: 15px;
+  background: transparent;
+}
+
+th, td {
+  border: 1px solid #333;
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: middle;
+  background: transparent;
+}
+
+th {
+  width: 30%;
+  font-weight: 700;
+}
