@@ -14,16 +14,16 @@
 
   /* ===== 設定（ここだけ編集すればOK）===== */
   var CONFIG = {
-    home: '../home.html',                                          // ロゴのリンク先
-    logo: '../assets/icon/shiritoru_logo_vertical ver.svg',   // ロゴ画像
+    home: '../index.html',                                          // ロゴのリンク先
+    logo: '../assets/icon/shiritoru_logo_vertical_ver.svg',   // ロゴ画像
     siteName: 'shiritoru homepage',                     // 開くボタンの文字
     menu: [
-      { id: 'home',    label: 'Home',    href: '../home.html' },
-      { id: 'about',   label: 'About',   href: '../about.html' },
-      { id: 'bbs',     label: 'BBS',     href: '../bbs/' },
-      { id: 'blog',    label: 'Blog',    href: '../blog/' },
-      { id: 'gallery', label: 'Gallery', href: '../gallery/' },
-      { id: 'sonota',  label: 'Sonota',  href: '../sonota/' }
+      { id: 'home',    label: 'Home',    href: '../index.html' },
+      { id: 'about',   label: 'About',   href: '../about/index.html' },
+      { id: 'bbs',     label: 'BBS',     href: '../bbs-programs-main/index.html' },
+      { id: 'blog',    label: 'Blog',    href: '../blog/idnex.html' },
+      { id: '100Q', label: '100Q', href: '../100Q/index.html' },
+      { id: 'sonota',  label: 'Sonota',  href: '../sonota/index.html' }
     ],
     social: [
       { label: 'Twitter (X)', href: 'https://x.com/shiritoru_1', svg: '<path d="M714.163 519.284L1160.89 0H1055.03L667.137 450.887L357.328 0H0L468.492 681.821L0 1226.37H105.866L515.491 750.218L842.672 1226.37H1200L714.137 519.284H714.163ZM569.165 687.828L521.697 619.934L144.011 79.6944H306.615L611.412 515.685L658.88 583.579L1055.08 1150.3H892.476L569.165 687.854V687.828Z"/>', viewBox: '0 0 1200 1227' },
