@@ -14,6 +14,17 @@ function make_author_id(): string
     return substr(hash_hmac('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? ''), $key), 0, 8);
 }
 
+// 設定が未定義でも落ちないように読む
+function opt(string $key, $default = null)
+{
+    try {
+        $v = cfg($key);
+        return ($v === null || $v === '') ? $default : $v;
+    } catch (Throwable $e) {
+        return $default;
+    }
+}
+
 // ----- 書き込み処理 -----
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $now = time();
@@ -39,6 +50,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     exit;
 }
 
+// ----- 背景画像（設定 background_image / background_dim） -----
+// 例: 'background_image' => 'bg.jpg'  /  'https://example.com/bg.jpg'
+$bgImage = 'background.jpg';   // ← ここにパスを直接書く
+if ($bgImage !== '' && !preg_match('~^(https?:)?//[A-Za-z0-9_\-./%:@+~?=&#]+$|^[A-Za-z0-9_\-./%]+$~', $bgImage)) {
+    $bgImage = ''; // 変な文字を含む指定は無効にする
+}
+$bgDim = (float)opt('background_dim', 0.5);
+$bgDim = max(0.0, min(0.9, $bgDim));
+
 // ----- 表示データ（新しい投稿を上に） -----
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
@@ -56,240 +76,272 @@ $lastPost = $total > 0 ? $posts[$total - 1]['created'] : null;
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BBS</title>
-<link rel="preconnect" href="https://api.fontshare.com">
-<link href="https://api.fontshare.com/v2/css?f[]=chillax@200,300,400,500,600,700&display=swap" rel="stylesheet">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --ink: #141414;
-  --mid: #5c5c5c;
-  --sub: #9a9a9a;
-  --hair: #dcdcdc;
-  --wall: #fafafa;
-  --navy: rgb(17, 21, 54);
-  --ok: #2f6b45;
-  --err: #a3261e;
-  --ease: cubic-bezier(.22, .61, .36, 1);
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: #fff; }
 body {
-  height: 100vh;
-  overflow: hidden;
+  margin: 0;
+  min-height: 100vh; /* 画面全体の高さを確保 */
+  background-size: 40px 40px;
+  background-image:
+    linear-gradient(to right, #dadada 1px, transparent 1px),
+    linear-gradient(to bottom, #dadada 1px, transparent 1px);
+  background-color: #ffffff;
+}
+
+<?php if ($bgImage !== ''): ?>
+/* 背景画像あり：方眼 → 暗幕 → 画像 の順に重ねる */
+body {
+  background-size: 40px 40px, 40px 40px, auto, cover;
+  background-position: 0 0, 0 0, 0 0, center;
+  background-repeat: repeat, repeat, no-repeat, no-repeat;
+  background-attachment: scroll, scroll, fixed, fixed;
+  background-color: #0e1020;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, .13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, .13) 1px, transparent 1px),
+    linear-gradient(rgba(8, 10, 24, <?= $bgDim ?>), rgba(8, 10, 24, <?= $bgDim ?>)),
+    url("<?= $bgImage ?>");
+}
+<?php endif; ?>
+
+:root {
+  --ink: #1d1d1f;
+  --ink-2: #55575e;
+  --ink-3: #85878f;
+  --rule: #c4c4c8;
+  --paper: #ffffff;
+  --mark: #e8501c;
+  --ok: #17754f;
+  --err: #c0233a;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
   color: var(--ink);
-  font-family: "Chillax", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  font-family: var(--font);
   font-weight: 400;
   font-size: 14px;
-  line-height: 1.8;
-  letter-spacing: .02em;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+a { color: var(--ink); text-underline-offset: 3px; }
+a:hover { color: var(--mark); }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+
+/* 40px のマス目に合わせて配置する */
+.layout {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ============ 左：投稿の間 ============ */
+.side {
+  position: sticky; top: 0;
+  height: 100vh;
+  overflow: hidden;
+  border-right: 1px solid var(--ink);
+}
+.side-inner {
+  height: 100%;
+  overflow-y: auto;
+  padding: 40px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+
+.midashi h1 {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 40px;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+  margin-top: 20px;
+  line-height: 1.2;
   -webkit-font-smoothing: antialiased;
 }
+.midashi h1 { margin-bottom: 0; }
+.desc { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.8; max-width: 32ch; }
 
-/* ----- 全体（展示室：左に解説パネル、右に作品） ----- */
-.main {
-  height: 100vh;
-  display: grid;
-  grid-template-columns: minmax(300px, 380px) 1fr;
-}
+.meta { display: flex; gap: 32px; font-size: 12px; color: var(--ink-3); }
+.meta b { display: block; font-size: 20px; font-weight: 300; color: var(--ink); line-height: 1.4; }
 
-/* 左：タイトルと入場パネル（固定） */
-.side {
-  height: 100vh;
-  overflow-y: auto;
-  padding: 56px 44px 56px;
-  border-right: 1px solid var(--hair);
-  background: var(--wall);
-}
-.eyebrow {
-  margin: 0 0 18px; font-size: 11px; font-weight: 500; letter-spacing: .32em; color: var(--sub);
-  text-transform: uppercase;
-}
-.title {
-  margin: 0; font-size: 44px; font-weight: 300; letter-spacing: .14em; line-height: 1;
-}
-.rule { width: 36px; height: 1px; background: var(--ink); margin: 24px 0 20px; }
-.desc { margin: 0; font-size: 13px; color: var(--mid); line-height: 1.9; }
-.meta {
-  margin: 28px 0 40px; display: flex; flex-direction: column; gap: 6px;
-  font-size: 11px; color: var(--sub); letter-spacing: .12em;
-}
-.meta b { color: var(--ink); font-weight: 500; font-size: 13px; letter-spacing: .06em; }
+.flash { margin: 0; padding: 8px 12px; font-size: 13px; background: var(--paper); border: 1px solid; }
+.flash.ok { color: var(--ok); }
+.flash.err { color: var(--err); }
 
-/* 入場パネル（書き込みフォーム） */
-.label { font-size: 11px; letter-spacing: .28em; color: var(--sub); margin: 0 0 16px; text-transform: uppercase; }
-.composer { display: flex; flex-direction: column; gap: 22px; }
+/* 書き込み用紙 */
+.composer {
+  display: flex; flex-direction: column; gap: 16px;
+  padding: 24px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
 .field { display: block; }
-.field__label {
-  display: block; font-size: 11px; color: var(--sub); letter-spacing: .18em; margin-bottom: 4px;
-}
+.field__label { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
 .field input[type=text], .field textarea {
-  display: block; width: 100%; border: 0; border-bottom: 1px solid var(--hair);
-  border-radius: 0; outline: 0; background: transparent; font: inherit; color: var(--ink);
-  padding: 6px 0; transition: border-color .4s var(--ease);
+  display: block; width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--paper);
+  font: inherit; font-size: 16px; font-weight: 300; color: var(--ink);
+  padding: 8px 10px;
+  outline: 0;
 }
-.field input[type=text]:focus, .field textarea:focus { border-bottom-color: var(--ink); }
-.field textarea { min-height: 120px; resize: vertical; line-height: 1.8; }
-.field input[type=text]::placeholder, .field textarea::placeholder { color: #c2c2c2; }
-.field input[type=file] { font-size: 12px; color: var(--mid); width: 100%; }
-
-/* 注意書き（昔の掲示板風） */
-.notice {
-  font-family: "MS PGothic", "Noto Sans JP", "Hiragino Sans", sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.6;
-  letter-spacing: 0;
-  color: #b00020;
-  border: 2px dashed #b00020;
-  background: #fff8f8;
-  padding: 6px 8px;
-  margin: 4px 0 0;
-  animation: notice-blink 1.6s steps(1, end) infinite;
+.field input[type=text]:focus, .field textarea:focus { border-color: var(--ink); outline: 2px solid var(--mark); outline-offset: -1px; }
+.field textarea { min-height: 160px; resize: vertical; line-height: 1.8; }
+.field input::placeholder, .field textarea::placeholder { color: #b5b7be; }
+.field input[type=file] { width: 100%; font-size: 12px; color: var(--ink-2); }
+.field input[type=file]::file-selector-button {
+  margin-right: 10px; padding: 5px 12px;
+  border: 1px solid var(--ink); border-radius: 0;
+  background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 12px; cursor: pointer;
 }
-@keyframes notice-blink {
-  50% { border-color: transparent; }
-}
+.notice { margin: 0; font-size: 12px; line-height: 1.7; color: var(--ink-3); }
 
 .send {
-  align-self: flex-start;
-  background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 0;
-  padding: 10px 30px; font: inherit; font-size: 12px; letter-spacing: .24em; cursor: pointer;
-  transition: background .4s var(--ease), color .4s var(--ease);
+  background: var(--ink); color: #fff;
+  border: 1px solid var(--ink); border-radius: 0;
+  padding: 11px 24px;
+  font: inherit; font-size: 14px; letter-spacing: .08em;
+  cursor: pointer;
 }
-.send:hover { background: var(--ink); color: #fff; }
-.send:disabled { opacity: .4; cursor: default; }
+.send:hover { background: var(--mark); border-color: var(--mark); }
+.send:disabled { opacity: .5; cursor: default; }
 
-.flash { font-size: 12px; padding: 10px 12px; margin: 0 0 8px; letter-spacing: .04em; border-left: 2px solid; }
-.flash.ok { color: var(--ok); border-color: var(--ok); }
-.flash.err { color: var(--err); border-color: var(--err); }
+/* ============ 右：記録 ============ */
+.feed { min-width: 0; }
+.feed-inner { max-width: 840px; padding: 80px 80px 160px; }
 
-/* 右：展示（スクロール） */
-.feed { height: 100vh; overflow-y: auto; padding: 56px 64px 120px; }
-.feed-inner { max-width: 820px; }
 .count {
-  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
-  font-size: 11px; color: var(--sub); letter-spacing: .18em; margin: 0 0 56px;
-  padding-bottom: 14px; border-bottom: 1px solid var(--hair);
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 24px;
+  margin: 0 0 40px;
+  font-size: 12px; color: var(--ink-2);
 }
-.count a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 1px; }
-.empty { color: var(--sub); padding: 80px 0; font-size: 13px; letter-spacing: .08em; text-align: center; }
+.empty {
+  padding: 40px; background: var(--paper); border: 1px solid var(--ink);
+  color: var(--ink-2); font-weight: 300;
+}
 
-/* 作品（キャプション） */
+/* 投稿 = 一枚の記録票。左に番号欄、右に内容 */
 .post {
-  padding: 0 0 72px; scroll-margin-top: 40px;
-  animation: reveal 1.1s var(--ease) both;
-  animation-timeline: view();
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  margin-bottom: 40px;
+  scroll-margin-top: 40px;
 }
-@supports not (animation-timeline: view()) {
-  .post { animation: none; }
+.post:target { outline: 2px solid var(--mark); outline-offset: 3px; }
+
+.no {
+  display: block;
+  padding: 12px 0;
+  border-right: 1px solid var(--ink);
+  text-align: center;
+  font-size: 22px; font-weight: 300; line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
 }
-@keyframes reveal {
-  from { opacity: 0; transform: translateY(18px); }
-  to   { opacity: 1; transform: none; }
-}
-.post:target .post-head { border-top-color: var(--navy); }
+.no:hover { color: var(--mark); }
+
+.post-main { min-width: 0; }
 .post-head {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
-  padding-top: 14px; border-top: 1px solid var(--ink);
-  font-size: 11px; color: var(--sub); letter-spacing: .14em;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px; color: var(--ink-3);
 }
-.no { color: var(--ink); font-size: 12px; font-weight: 500; letter-spacing: .16em; text-decoration: none; }
-.no:hover { text-decoration: underline; text-underline-offset: 3px; }
-.name { color: var(--ink); font-size: 14px; font-weight: 500; letter-spacing: .06em; }
-.date { font-size: 11px; color: var(--sub); }
-.id { font-size: 11px; color: var(--mid); letter-spacing: .08em; }
-.body { margin-top: 18px; font-size: 15px; line-height: 2; word-break: break-word; max-width: 62ch; }
-.body a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--sub); }
-a.reply { color: var(--navy); text-decoration: none; border-bottom: 1px solid var(--navy); }
+.name { font-size: 14px; font-weight: 600; color: var(--ink); word-break: break-word; }
+.id { color: var(--ink-2); }
+.admin { color: var(--ink); }
+.admin::before {
+  content: ""; display: inline-block; width: 8px; height: 8px;
+  margin-right: 6px; background: var(--mark);
+}
+
+.body {
+  padding: 16px 20px 20px;
+  font-size: 15px; line-height: 1.9;
+  word-break: break-word;
+}
+.body a, a.reply { color: var(--ink); text-decoration: underline; }
+.body a:hover, a.reply:hover { color: var(--mark); }
+
 .post img {
-  display: block; max-width: 300px; max-height: 300px; height: auto;
-  margin-top: 22px; box-shadow: 0 1px 0 var(--hair), 0 18px 40px -22px rgba(0,0,0,.35);
+  display: block; max-width: 100%; max-height: 320px; height: auto;
+  margin: 0 20px 20px;
+  border: 1px solid var(--ink);
 }
-.removed { display: inline-block; margin-top: 16px; font-size: 11px; color: var(--sub); letter-spacing: .08em; }
+.removed { display: block; margin: 0 20px 20px; font-size: 12px; color: var(--ink-3); }
 
-/* 管理者の目印（王冠の札） */
-.crown {
-  position: relative; display: inline-flex; align-items: center; gap: 8px; margin-top: 22px;
-  background: var(--navy); color: #fff; padding: 5px 12px 5px 10px;
-  font-size: 10px; font-weight: 500; letter-spacing: .24em; cursor: help; outline: none;
-}
-.crown svg { display: block; }
-.crown::after {
-  content: attr(data-tip); position: absolute; left: 0; bottom: 135%; white-space: nowrap;
-  background: var(--ink); color: #fff; font-size: 11px; letter-spacing: .04em; padding: 5px 10px;
-  opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity .3s var(--ease), transform .3s var(--ease);
-}
-.crown:hover::after, .crown:focus::after { opacity: 1; transform: none; }
+<?php if ($bgImage !== ''): ?>
+/* 背景画像あり：暗い地の上で文字が読めるようにする */
+.midashi h1 { color: #fff; }
+.desc, .count, .meta { color: rgba(255, 255, 255, .72); }
+.meta b { color: #fff; }
+.count a { color: #fff; }
+.side { border-right-color: rgba(255, 255, 255, .4); }
+.post, .composer, .empty { background: rgba(255, 255, 255, .95); }
+<?php endif; ?>
 
-/* 送信アニメーション（封筒が飛ぶ） */
-.envelope {
-  position: fixed; width: 44px; height: 30px; z-index: 99; pointer-events: none;
-  animation: fly .85s cubic-bezier(.5, 0, .8, .4) forwards;
-}
-.envelope svg { width: 100%; height: 100%; display: block; }
-@keyframes fly {
-  0%   { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
-  60%  { opacity: 1; }
-  100% { transform: translate(var(--dx, 0), -110vh) scale(.35) rotate(-12deg); opacity: 0; }
-}
-
-/* 狭い画面：縦に積む */
-@media (max-width: 899px) {
-  body { height: auto; overflow: auto; }
-  .main { grid-template-columns: 1fr; height: auto; }
-  .side { height: auto; border-right: 0; border-bottom: 1px solid var(--hair); padding: 40px 24px; }
-  .feed { height: auto; overflow: visible; padding: 40px 24px 60px; }
-  .feed-inner { max-width: none; }
-  .side.is-hidden { display: none; }
-}
-@media (max-width: 480px) {
-  .title { font-size: 34px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition-duration: .01s !important; }
+/* ============ スマホ ============ */
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .side { position: relative; height: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--ink); }
+  .side-inner { height: auto; overflow: visible; padding: 20px 20px 40px; }
+  .composer { padding: 20px; }
+  .field textarea { min-height: 130px; }
+  .feed-inner { padding: 40px 20px 80px; }
+  .post { grid-template-columns: minmax(0, 1fr); }
+  .no { border-right: 0; border-bottom: 1px solid var(--ink); text-align: left; padding: 6px 20px; font-size: 18px; }
 }
 </style>
 </head>
 <body id="top">
 
-<div class="main">
+<div class="layout">
 
+  <!-- 左：投稿の間 -->
   <aside class="side" id="side">
-    <p class="eyebrow">Bulletin Board</p>
-    <h1 class="title">BBS</h1>
-    <div class="rule"></div>
-    <p class="desc"><?= h(cfg('site_description')) ?></p>
+    <div class="side-inner">
+      <div class="midashi">
+        <h1>BBS</h1>
+        <p class="desc"><?= h(cfg('site_description')) ?></p>
+      </div>
 
-    <div class="meta">
-      <span>収蔵 <b><?= $total ?></b> 件</span>
-      <?php if ($lastPost): ?><span>最終更新 <b><?= h($lastPost) ?></b></span><?php endif; ?>
+      <div class="meta">
+        <span><b><?= $total ?></b>記録</span>
+        <?php if ($lastPost): ?><span><b><?= h($lastPost) ?></b>最終更新</span><?php endif; ?>
+      </div>
+
+      <?php if ($flash): ?>
+        <p class="flash <?= $flash['type'] === 'ok' ? 'ok' : 'err' ?>"><?= h($flash['msg']) ?></p>
+      <?php endif; ?>
+
+      <form class="composer" id="form" method="post" action="index.php" enctype="multipart/form-data">
+        <label class="field">
+          <span class="field__label">名前</span>
+          <input type="text" name="name" maxlength="20" placeholder="名無しさん">
+        </label>
+        <label class="field">
+          <span class="field__label">本文</span>
+          <textarea name="body" required maxlength="1000"></textarea>
+        </label>
+        <label class="field">
+          <span class="field__label">画像（任意・1枚まで）</span>
+          <input type="file" name="image" accept="image/jpeg,image/png,image/gif">
+        </label>
+        <p class="notice">住所・電話番号・本名など、個人情報は書き込まないでください。</p>
+        <button type="submit" class="send" id="sendBtn">書き込む</button>
+      </form>
     </div>
-
-    <p class="label">Submit</p>
-
-    <?php if ($flash): ?>
-      <div class="flash <?= $flash['type'] === 'ok' ? 'ok' : 'err' ?>"><?= h($flash['msg']) ?></div>
-    <?php endif; ?>
-
-    <form class="composer" id="form" method="post" action="index.php" enctype="multipart/form-data">
-      <label class="field">
-        <span class="field__label">NAME</span>
-        <input type="text" name="name" maxlength="20" placeholder="名無しさん">
-      </label>
-      <label class="field">
-        <span class="field__label">MESSAGE</span>
-        <textarea name="body" required maxlength="1000"></textarea>
-      </label>
-      <label class="field">
-        <span class="field__label">IMAGE（任意・1枚まで）</span>
-        <input type="file" name="image" accept="image/jpeg,image/png,image/gif">
-      </label>
-      <p class="notice">【注意】住所・電話番号・本名など、個人情報は書き込まないでください。</p>
-      <button type="submit" class="send" id="sendBtn">書き込む</button>
-    </form>
   </aside>
 
+  <!-- 右：記録 -->
   <main class="feed" id="feed">
     <div class="feed-inner">
 
@@ -297,43 +349,42 @@ a.reply { color: var(--navy); text-decoration: none; border-bottom: 1px solid va
         <div class="count">
           <span>新しい順</span>
           <?php if ($visible < $total): ?>
-            <span>直近 <?= $visible ?> 件を展示中</span>
+            <span>直近 <?= $visible ?> 件を表示中</span>
             <a href="index.php?all=1#top">すべて見る</a>
           <?php elseif ($showAll && $total > $perPage): ?>
             <a href="index.php#top">直近 <?= $perPage ?> 件に戻す</a>
           <?php endif; ?>
         </div>
       <?php else: ?>
-        <div class="empty">展示はまだ空です。最初の作品をどうぞ。</div>
+        <div class="empty">まだ何も記録されていません。最初の言葉をどうぞ。</div>
       <?php endif; ?>
 
       <?php for ($i = $total - 1; $i >= $total - $visible; $i--): $p = $posts[$i]; ?>
         <article class="post" id="p<?= (int)$p['no'] ?>">
-          <div class="post-head">
-            <a class="no" href="#p<?= (int)$p['no'] ?>">No.<?= str_pad((string)(int)$p['no'], 3, '0', STR_PAD_LEFT) ?></a>
-            <span class="name"><?= h($p['name']) ?></span>
-            <?php if (!empty($p['author_id']) && empty($p['is_admin'])): ?>
-              <span class="id">ID:<?= h($p['author_id']) ?></span>
-            <?php endif; ?>
-            <span class="date"><?= h($p['created']) ?></span>
-          </div>
+          <a class="no" href="#p<?= (int)$p['no'] ?>"><?= str_pad((string)(int)$p['no'], 3, '0', STR_PAD_LEFT) ?></a>
 
-          <div class="body"><?= render_body($p['body']) ?></div>
-
-          <?php if (!empty($p['image'])): ?>
-            <a href="uploads/<?= h($p['image']) ?>" target="_blank" rel="noopener">
-              <img src="uploads/<?= h($p['image']) ?>" alt="投稿画像" loading="lazy">
-            </a>
-          <?php elseif (!empty($p['image_removed'])): ?>
-            <div class="removed">※容量管理のため画像を削除しました</div>
-          <?php endif; ?>
-
-          <?php if (!empty($p['is_admin'])): ?>
-            <div class="crown" tabindex="0" data-tip="管理者による書き込みです">
-              <svg width="13" height="10" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 11 L2 3 L5.5 6.5 L8 1 L10.5 6.5 L14 3 L15 11 Z" fill="currentColor"/></svg>
-              ADMIN
+          <div class="post-main">
+            <div class="post-head">
+              <span class="name"><?= h($p['name']) ?></span>
+              <?php if (!empty($p['author_id']) && empty($p['is_admin'])): ?>
+                <span class="id">ID:<?= h($p['author_id']) ?></span>
+              <?php endif; ?>
+              <span class="date"><?= h($p['created']) ?></span>
+              <?php if (!empty($p['is_admin'])): ?>
+                <span class="admin" title="管理者による書き込みです">管理者</span>
+              <?php endif; ?>
             </div>
-          <?php endif; ?>
+
+            <div class="body"><?= render_body($p['body']) ?></div>
+
+            <?php if (!empty($p['image'])): ?>
+              <a href="uploads/<?= h($p['image']) ?>" target="_blank" rel="noopener">
+                <img src="uploads/<?= h($p['image']) ?>" alt="投稿画像" loading="lazy">
+              </a>
+            <?php elseif (!empty($p['image_removed'])): ?>
+              <div class="removed">※容量管理のため画像を削除しました</div>
+            <?php endif; ?>
+          </div>
         </article>
       <?php endfor; ?>
 
@@ -344,37 +395,30 @@ a.reply { color: var(--navy); text-decoration: none; border-bottom: 1px solid va
 
 <script>
 (function () {
-  // 狭い画面では、下にスクロールしたら入力欄を隠す
-  var side = document.getElementById('side');
-  var last = window.scrollY;
-  var narrow = window.matchMedia('(max-width: 899px)');
-  window.addEventListener('scroll', function () {
-    if (!narrow.matches) { side.classList.remove('is-hidden'); return; }
-    var y = window.scrollY;
-    if (y > last + 6 && y > 160) side.classList.add('is-hidden');
-    else if (y < last - 6) side.classList.remove('is-hidden');
-    last = y;
-  }, { passive: true });
-
-  // 書き込み時に封筒を飛ばしてから送信
   var formEl = document.getElementById('form');
   var btn = document.getElementById('sendBtn');
+  if (!formEl || !btn) return;
+
+  function resetSending() {
+    formEl.dataset.sending = '';
+    btn.disabled = false;
+    btn.textContent = '書き込む';
+  }
+
+  // 戻る操作で復元された場合も送信状態を解除
+  window.addEventListener('pageshow', resetSending);
+
   formEl.addEventListener('submit', function (e) {
-    if (formEl.dataset.sending === '1') return;
-    e.preventDefault();
+    if (formEl.dataset.sending === '1') { e.preventDefault(); return; }
+    if (!formEl.checkValidity()) return;
     formEl.dataset.sending = '1';
     btn.disabled = true;
-    btn.textContent = 'SENDING…';
+    btn.textContent = '送信中…';
 
-    var r = btn.getBoundingClientRect();
-    var env = document.createElement('div');
-    env.className = 'envelope';
-    env.style.left = (r.left + r.width / 2 - 22) + 'px';
-    env.style.top = r.top + 'px';
-    env.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
-    env.innerHTML = '<svg viewBox="0 0 44 30"><rect x="1" y="1" width="42" height="28" fill="#fff" stroke="#141414" stroke-width="1.2"/><path d="M1.5 3 L22 17 L42.5 3" fill="none" stroke="#141414" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-    document.body.appendChild(env);
-    setTimeout(function () { formEl.submit(); }, 620);
+    // 送信に失敗した場合の保険：10秒後にボタンを戻す
+    setTimeout(function () {
+      if (formEl.dataset.sending === '1') resetSending();
+    }, 10000);
   });
 })();
 </script>
