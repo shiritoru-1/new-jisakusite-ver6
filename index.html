@@ -6,7 +6,9 @@
 <link rel="stylesheet" href="./css/background.css">
 <link rel="stylesheet" href="./css/all.css">
 <link rel="stylesheet" href="./css/home-index.css">
-<link rel="stylesheet" href="./css/font.css">
+<link rel="script" href="./js/home-index.js">
+
+
 <title>しりとるのホームページ</title>
 <!-- 現在のページの判定：content をメニューの id に合わせる -->
 <!-- サイドバーの現在のページ判定用のメタタグ -->    
@@ -28,30 +30,238 @@
       alt="メインビジュアル"
     >
   </picture>
+
+  <!-- 中央に表示するアイコン -->
+  <div class="main-visual__icon">
+    <img src="./assets/icon/shiritoru_logo_homepage.svg" alt="サイトアイコン">
+  </div>
 </section>
+
+
+
 <div class="shiritoru-marquee">
   <div class="shiritoru-marquee__track">
     <div class="shiritoru-marquee__group">
-      <span>welcome to shiritoru homepage</span>
-      <span>welcome to shiritoru homepage</span>
-      <span>welcome to shiritoru homepage</span>
+      <span>welcome to my homepage</span>
+      <span>welcome to my homepage</span>
+      <span>welcome to my homepage</span>
+      <span>welcome to my homepage</span>
+      <span>welcome to my homepage</span>
     </div>
     <div class="shiritoru-marquee__group" aria-hidden="true">
-      <span>welcome to shiritoru homepage</span>
-      <span>welcome to shiritoru homepage</span>
-      <span>welcome to shiritoru homepage</span>
+      <span>welcome to my homepage</span>
+      <span>welcome to my homepage</span>
+      <span>welcome to my homepage</span>
+      <span>welcome to my homepage</span>
+      <span>welcome to my homepage</span>
     </div>
   </div>
 </div>
-<p>welcome to shiritoru homepage!</p>
-<div class="container">
+
+<div class="mainpage-margin">
+
+<div class="yokonarabi">
   <div class="box">あなたは</div>
   <div class="box"><img src="https://www.f-counter.net/j/67/1785495514/" alt="アクセスカウンターの表示に失敗しました。広告ブロッカーなどが影響している可能性があります。他の環境で試してみてください。"></div>
   <div class="box">番目の訪問者です！</div>
 </div>
 
+<div class="yokonarabi">
+  <div class="box">
+    <span class="blink">キリ番文逃げ禁止！踏んだら</span>
+  </div>
+
+  <div class="box">
+    <a href="./bbs-programs-main/index.html">
+      <span class="blink">BBS</span>
+    </a>
+  </div>
+
+  <div class="box">
+    <span class="blink">で報告してね！！</span>
+  </div>
+</div>
    
+<!--自己紹介の部分を-->
+
+<div class="midashi">
+  <h1>About Me</h1>
+</div>
+
+
+<body>
+    <main class="profile">
+
+        <div class="profile__visual">
+            <svg
+                class="profile__decoration"
+                viewBox="0 0 255 255"
+                aria-hidden="true"
+            >
+                <path id="wave"></path>
+            </svg>
+ 
+            <img
+                class="profile__image"
+                src="./assets/icon/icon.png"
+                alt="しりとるのプロフィール画像"
+            >
+        </div>
+
+        <section class="profile__content">
+            <h2 class="profile__name">しりとる</h2>
+
+            <a href="https://技術者倫理.com"><img src="https://img.shields.io/badge/%E6%8A%80%E8%A1%93%E8%80%85%E5%80%AB%E7%90%86-%E9%81%B5%E5%AE%88%E6%B8%88%E3%81%BF-0a0a0a?style=for-the-badge&labelColor=ffffff" alt="技術者倫理 遵守済み" /></a>
+
+            <div class="profile__description">
+                <p>はじめまして、しりとるです。</p>
+
+                <p>
+    趣味はパソコンを虐めたり、アニメ見たり、
+    学マスしたりすることですね。
+    （見てわかるように手毬推しです）
+                </p>
+
+                <p>
+    手毬のHIFむずすぎですよね...
+    本戦まではいけるようにはなったが必ずそこで負けてしまう。
+    まじで戦い方を知りたい。
+                </p>
+
+                <p>
+    それはさておきこの頃思っていることは
+    Torネットワークを使ったら開示請求ができないSNSは
+    作れるのでしょうか。
+                </p>
+
+                <p>
+    システムに不備がなければ実現できるでしょうが
+    
+    結局投稿内容から中の人が特定されることもありますし
+    できるのでしょうかね？...
+                </p>
+            </div>
+        </section>
+
+    </main>
+</body>
+
+
+<div class="yokonarabi">
+  <div class="box">もっとkwsk→→</div>
+  <div class="box"><a href="./about/index.html"><span class="blink">More</span></a></div>
+  <div class="box">←←もっとkwsk</div>
+</div>
+
+<div class="midashi">
+  <h1>使える技術</h1>
+
+<div class="my-skills">
+  <div class="row"><p class="genre">Web・プログラミング</p><p class="items">HTML / CSS / JavaScript / PHP / Node.js / Python / C++</p></div>
+  <div class="row"><p class="genre">インフラ・ハードウェア</p><p class="items">Cloudflare / Wireshark / Raspberry Pi / Raspberry Pi Pico</p></div>
+  <div class="row"><p class="genre">開発ツール</p><p class="items">Git / GitHub / VS Code / Visual Studio</p></div>
+  <div class="row"><p class="genre">3D・デザイン・メディア</p><p class="items">Fusion 360 / Unity / Figma / Live2D / AviUtl / OBS / OM Workspace</p></div>
+  <div class="row"><p class="genre">イベント技術</p><p class="items">PA音響 / 映像 / 照明</p></div>
+</div>
+<div class="midashi">
+  <h1>今月の写真</h1>
+</div>
+<img class="img" src="./assets/home/month's_photo.jpg" alt="今月の写真">
+
+
+<div class="mojiretsu">
+<p>9月末に超かぐの4DXを見に行ったときの帰りに布田駅で撮った写真です</p>
+<p>これまぁまぁお気に入りなんですけどこの上の部分にある駅員さん呼び出しのインターホンの標識がちょっとじゃまですけれど
+  まぁいいかな</p>
+</p>
+<p>これね最初はカラーで撮ってて、その時はあんまよろしくない写真だったんですけど、モノクロにして本当に良かったなと。</p>
+<p>でもなんでモノクロにしようかなって思ったかは忘れました。なんでだろうね</p>
+</div>
+<div class ="midashi">
+  <h1>Works</h1>
+</div>
+<P>今まで作ってきたものを展示しています。（工事中なう！）</P>  
+
+<div class="midashi">
+  <h1>相互リンク</h1>
+</div>
+
+<div class="kl-wrap">
+
+  <!-- 画像あり -->
+  <a class="kl-card" href="https://ya-hari.skyia.jp/" target="_blank" rel="noopener">
+    <span class="kl-text">
+      <span class="kl-name">Yahari</span>
+      <span class="kl-desc">めっちゃデザインに凝っているサイトです。参考になるよ</span>
+    </span>
+    <img class="kl-img" src="https://ya-hari.skyia.jp/Banner.png" alt="Yahari">
+  </a>
+
+  <a class="kl-card" href="https://donneko.net/" target="_blank" rel="noopener">
+    <span class="kl-text">
+      <span class="kl-name">donneko</span>
+      <span class="kl-desc">いにしえの個人サイトみたいなデザインのサイトですねぇ。良い</span>
+    </span>
+    <img class="kl-img" src="https://donneko.net/banner.png" alt="donneko">
+  </a>
+
+  <a class="kl-card" href="./sougo/index.html" target="_blank" rel="noopener">
+  <span class="kl-text">
+    <span class="kl-name">相互リンクすると時は..</span>
+    <span class="kl-desc">この先のリンクの内容を読んで！！<br>相互リンクの画像とか入ってるから！！</span>
+  </span>
+</a>
+</div>
+
+<div class="midashi">
+<h1>ここまでの道のり</h1>
+</div>
+
+<div class="access-history">
+  <div class="table">
+    <p class="count">100アクセス</p><p class="date">2026年08月15日</p>
+    <p class="count">200アクセス</p><p class="date">2026年08月29日</p>
+    <p class="count">300アクセス</p><p class="date">2026年09月05日</p>
+    <p class="count">400アクセス</p><p class="date">2026年09月16日</p>
+    <p class="count">500アクセス</p><p class="date">2026年09月29日</p>
+    <p class="count">600アクセス</p><p class="date">2026年??月??日</p>
+    <p class="count">700アクセス</p><p class="date">2026年11月05日</p>
+    <p class="count">800アクセス</p><p class="date">2026年11月08日</p>
+  </div>
+</div>
+<p>こんなにアクセスいただいて本当に嬉しいです！ありがとうございました！！</p>
+</div>
+</html>
+<!--このdivはmainpage-marginの閉じタグです。-->
+</div>
+
 <!-- サイドバーの読み込み -->
 <script src="./sidebar/shr-sidebar.js" defer></script>
 </body> 
 </html>
+
+<!--この下は相互リンクの例えばのプログラムです-->
+
+
+<!--
+<div class="kl-wrap">
+
+  <komento>画像あり</komento>
+  <a class="kl-card" href="https://example.com/" target="_blank" rel="noopener">
+    <span class="kl-text">
+      <span class="kl-name">サイト名</span>
+      <span class="kl-desc">サイトの説明</span>
+    </span>
+    <img class="kl-img" src="画像のURL" alt="">
+  </a>
+
+  <komento>画像なし（img の行を消すだけ）</komento>
+  <a class="kl-card" href="https://example.org/" target="_blank" rel="noopener">
+    <span class="kl-text">
+      <span class="kl-name">サイト名</span>
+      <span class="kl-desc">サイトの説明</span>
+    </span>
+  </a>
+
+</div>
+-->
