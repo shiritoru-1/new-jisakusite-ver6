@@ -1,14 +1,19 @@
-/*　アクセスカウンター */
+/*横並び文字列（さいどばーとか*/
 
-.container {
-  display: flex; /* これだけで子要素が横並びになる */
-  gap: 10px;     /* 要素同士のすき間（任意） */
+.yokonarabi {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 5px;
+}
+
+.yokonarabi + .yokonarabi {
+  margin-top: -5px;
 }
 
 /*　メイン画面の画像 */
-
-
 .main-visual {
+  position: relative; /* アイコンの基準位置 */
   width: 100%;
   height: 100vh;
   height: 100svh;
@@ -26,12 +31,42 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: 25% center;
+}
+
+/* 中央のアイコン（PC） */
+.main-visual__icon {
+  position: absolute;
+  top: 50%;
+  left: 65%; /* 50%が中央。数値を大きくすると右へ移動 */
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.main-visual__icon img {
+  display: block;
+  width: clamp(200px, 35vw, 550px); /* 数値を大きくすると拡大 */
+  height: auto;
+  object-fit: contain;
+}
+
+/* スマートフォン用：画面下部の中央に配置 */
+@media (max-width: 767px) {
+  .main-visual__icon {
+    top: auto;
+    bottom: 8%; /* 数値を大きくすると上へ移動 */
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .main-visual__icon img {
+    width: clamp(180px, 65vw, 320px);
+  }
 }
 
 /* ながれるもじ */
 
-/* しりとる 流れる帯（モノトーン） */
 .shiritoru-marquee {
   width: 100%;
   overflow: hidden;
@@ -52,15 +87,18 @@
 .shiritoru-marquee__track {
   display: flex;
   width: max-content;
-  animation: shiritoru-scroll 15s linear infinite;
+  animation: shiritoru-scroll 30s linear infinite;
+  will-change: transform;
 }
 
 .shiritoru-marquee__group {
   display: flex;
   flex-shrink: 0;
+  min-width: 100vw; /* グループ1個で必ず画面幅以上にする */
 }
 
 .shiritoru-marquee__group span {
+  flex-shrink: 0;
   padding-right: 2em;
 }
 
@@ -74,3 +112,285 @@
     animation: none;
   }
 }
+
+/*点滅するもじ*/
+.blink {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+
+
+/*自己紹介の部分*/
+
+
+
+:root {
+    --profile-text: #202020;
+    --profile-subtext: #555;
+    --profile-wave: #ffffff;
+
+    --profile-visual-size: 255px;
+    --profile-image-size: 235px;
+
+    --profile-rotation-speed: 40s;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+    margin: 0;
+    background-color: transparent;
+    background-image:
+        linear-gradient(#dedede 1px, transparent 1px),
+        linear-gradient(90deg, #dedede 1px, transparent 1px);
+    background-size: 40px 40px;
+    font-family: "Inter", "Noto Sans JP", sans-serif;
+}
+
+
+/* Main layout */
+
+.profile {
+    width: 100%;
+    max-width: 1150px;
+    margin: 0;
+    padding: 5px 0 20px;
+
+    display: flex;
+    align-items: center;
+    gap: 42px;
+
+    color: var(--profile-text);
+}
+
+/* Profile image */
+
+.profile__visual {
+    position: relative;
+    flex: 0 0 var(--profile-visual-size);
+
+    width: var(--profile-visual-size);
+    aspect-ratio: 1;
+
+    display: grid;
+    place-items: center;
+}
+
+.profile__decoration {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    animation:
+        profile-rotate
+        var(--profile-rotation-speed)
+        linear
+        infinite;
+}
+
+.profile__decoration path {
+    fill: var(--profile-wave);
+}
+
+.profile__image {
+    position: relative;
+    z-index: 1;
+
+    width: var(--profile-image-size);
+    aspect-ratio: 1;
+
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* Profile content */
+
+.profile__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile__name {
+    margin: 0 0 18px;
+
+    font-size: 30px;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+}
+
+.profile__description {
+    color: var(--profile-subtext);
+
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 2;
+    letter-spacing: 0.025em;
+
+    overflow-wrap: anywhere;
+}
+
+.profile__description p {
+    margin: 0 0 8px;
+}
+
+.profile__description p:last-child {
+    margin-bottom: 0;
+}
+
+/* Rotation animation */
+
+@keyframes profile-rotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+    .profile {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 25px;
+    }
+
+    .profile__visual {
+        --profile-visual-size: 205px;
+        --profile-image-size: 187px;
+    }
+
+    .profile__name {
+        font-size: 25px;
+    }
+
+    .profile__description {
+        font-size: 13px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .profile__decoration {
+        animation: none;
+    }
+}
+
+
+/*使える技術のところ*/
+
+.my-skills{
+  background:transparent;
+  margin:0;
+  padding:0;
+  text-align:left;
+  box-sizing:border-box;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Hiragino Sans","Noto Sans JP",sans-serif;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.my-skills *{box-sizing:border-box}
+.my-skills .row{
+  display:grid;
+  grid-template-columns:200px 1fr;
+  gap:8px 24px;
+  padding:12px 0;
+}
+.my-skills .genre{margin:0;font-size:15px;font-weight:500;color:#86868b}
+.my-skills .items{margin:0;font-size:15px;font-weight:400;color:#1d1d1f}
+@media (max-width:560px){
+  .my-skills .row{grid-template-columns:1fr}
+}
+
+/*相互リンク*/
+
+.kl-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.kl-wrap, .kl-wrap * { box-sizing: border-box; }
+
+.kl-wrap .kl-card {
+  display: block;
+  color: #1d1d1f;
+  border: 1px solid #1d1d1f;
+  text-decoration: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Hiragino Sans", "Noto Sans JP", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.kl-wrap .kl-text { display: block; padding: 20px; }
+.kl-wrap .kl-name {
+  display: block;
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.kl-wrap .kl-desc {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.6;
+  color: #6e6e73;
+}
+.kl-wrap .kl-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-top: 1px solid #1d1d1f;
+}
+
+/*アクセスの記録のとこ*/
+
+.access-history {
+    background: transparent;
+    color: #1d1d1f;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-weight: 300;
+    text-align: left;
+    width: 340px;
+    max-width: 100%;
+    margin: 0;
+    padding: 24px 0;
+    box-sizing: border-box;
+  }
+  .access-history .table {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 32px;
+    row-gap: 10px;
+    margin: 0;
+  }
+  .access-history .count {
+    font-size: 16px;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: #1d1d1f;
+    white-space: nowrap;
+  }
+  .access-history .date {
+    font-size: 14px;
+    font-weight: 300;
+    color: #86868b;
+    margin: 0;
+    white-space: nowrap;
+  }

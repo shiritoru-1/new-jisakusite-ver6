@@ -1,4 +1,52 @@
-/* サイドバー用のマージン(BBSではこの要素を使わないこと) */
-body {
-  margin-left: 44px;
+/*テキストなどのメインコンテンツの左側余白分　*/
+.mainpage-margin {
+  margin-left: 70px;
+  margin-right: 10px;
 } 
+
+
+.mainpage-margin p {
+  margin: 0;        /* 上下の余白をなくす */
+}
+
+
+.midashi {
+  margin-bottom: 28px;
+}
+
+.midashi h1 {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 40px;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+  margin-top: 20px;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+}
+
+.midashi h2 {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 30px;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+  margin-top: 20px;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+}
+
+.img{
+  display:block;
+  width:100%;
+  max-width:480px;   /* 横幅の上限 */
+  height:auto;       /* 縦横比のまま全体を表示 */
+  margin:0;  
+}
+
+.mojiretsu {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
