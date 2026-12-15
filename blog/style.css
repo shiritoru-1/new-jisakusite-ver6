@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&display=swap');
+
+/* --side: 左サイドバーの幅。サイトに合わせて調整 */
+:root { --side: 0px; --line: #ddd; --ink: #1c1c1c; --sub: #6b6b73; }
+body {
+  margin: 0; padding-left: var(--side); color: var(--ink); background-color: #fff;
+  font-family: 'Noto Sans JP', sans-serif; line-height: 2;
+}
+.blog { max-width: 880px; padding: 24px 28px 80px; overflow-wrap: anywhere; }
+.blog a { color: #551a8b; }
+.blog h1 { font-size: 2.5rem; font-weight: 300; line-height: 1.4; margin: 16px 0 24px; }
+.blog h2 { font-size: 1.75rem; font-weight: 300; margin: 2.5em 0 .5em; }
+.blog time { color: var(--sub); font-size: .8rem; }
+
+/* 一覧：リポジトリカード風 */
+.blog .posts { list-style: none; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.blog .posts li { display: flex; flex-direction: column; padding: 16px 20px; background: #fff; border: 1px solid #d0d7de; border-radius: 6px; }
+.blog .posts a { font-weight: 700; color: #0969da; text-decoration: none; }
+.blog .posts a:hover { text-decoration: underline; }
+.blog .posts p { margin: 8px 0 16px; font-size: .85rem; color: var(--sub); line-height: 1.8; }
+.blog .meta { margin-top: auto; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; font-size: .8rem; color: var(--sub); }
+.blog .tag::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; background: #3455db; }
+
+/* 記事本文 */
+.blog .body { max-width: 42em; }
+.blog img { max-width: 100%; height: auto; display: block; margin: 24px 0; border: 1px solid var(--line); }
+.blog pre { overflow-x: auto; padding: 16px; line-height: 1.7; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; overflow-wrap: normal; }
+.blog code { font-family: Consolas, Menlo, monospace; font-size: .9em; background: #f6f8fa; }
+.blog blockquote { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--ink); color: var(--sub); }
+
+@media (max-width: 600px) {
+  :root { --side: 0px; }
+  .blog { padding: 16px 16px 64px; }
+  .blog h1 { font-size: 1.9rem; }
+}
