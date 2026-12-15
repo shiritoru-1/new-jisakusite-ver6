@@ -1,0 +1,18 @@
+p {
+  margin-block: 1000px 0; /* 上下に16px（左右は0にするなら margin: 16px 0;） */
+}
+
+
+.qa-table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #e5e5ea;background:#fff;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7;text-align:left}
+.qa-table td{padding:16px;vertical-align:top;border-bottom:1px solid #e5e5ea;overflow-wrap:anywhere}
+.qa-table tr:last-child td{border-bottom:0}
+.qa-table .num{width:2.5em;text-align:right;color:#6e6e73;font-size:13px}
+.qa-table .q{width:40%;color:#6e6e73;font-size:14px}
+@media(max-width:560px){
+ .qa-table tr{display:grid;grid-template-columns:3.5em 1fr;border-bottom:1px solid #e5e5ea}
+ .qa-table tr:last-child{border-bottom:0}
+ .qa-table td{border:0;padding:12px 16px 4px 8px}
+ .qa-table .q{width:auto}
+ .qa-table td:last-child{grid-column:2;padding:0 16px 14px 8px}
+}
+
