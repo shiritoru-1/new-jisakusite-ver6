@@ -6,6 +6,10 @@
 <link rel="stylesheet" href="../css/background.css">
 <link rel="stylesheet" href="../css/all.css">
 <link rel="stylesheet" href="style.css">
+<meta property="og:image" content="https://shiritoru.com/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <title>しりとるのホームページ-100Q</title>
 <!-- 現在のページの判定：content をメニューの id に合わせる -->
 <!-- サイドバーの現在のページ判定用のメタタグ -->    
@@ -18,6 +22,8 @@
 </div>  
 <p>これ更新するのに結局1日くらいかかってマジだるかった。</p>
 <p>2000年代の人これやってたの普通に狂気だと思う</p>
+<p>ps.ついでに下の方に2026年8月の時のverを置いときました。ついでに見たらと</p>
+<p>それと謎に12月verの表が2回出てくることがあるっぽいです。よろ</p>
 
 <table class="qa-table"><tbody id="list-new"></tbody></table>
 <!-- 下の1行が「番号|質問|回答」です。ここを書き換えると表も変わります -->
@@ -190,21 +196,7 @@
 166|未来に行けるとしたらいつに行きたい？|未来　初音ミクのアンドロイドができるまで
 167|布団？ベッド？|ベットだけど布団も好き
 </script>
-<script>
-const hide = ['3','80','83','87','100','103','104','105','127','128','129','137'];
-for (const [dataId, listId] of [['data-new','list-new'], ['data','list']]) {
-  for (const line of document.getElementById(dataId).textContent.trim().split('\n')) {
-    const cells = line.split('|');
-    if (hide.includes(cells[0])) continue;
-    const tr = document.getElementById(listId).insertRow();
-    cells.forEach((text, i) => {
-      const td = tr.insertCell();
-      td.textContent = text;
-      td.className = ['num','q',''][i];
-    });
-  }
-}
-</script>
+
 <p>2026年8月の時のやつ</p>
 <p>書くのに数時間かかるやつね</p>
 <table class="qa-table"><tbody id="list"></tbody></table>
@@ -379,13 +371,16 @@ for (const [dataId, listId] of [['data-new','list-new'], ['data','list']]) {
 167|布団？ベッド？|ベット
 </script>
 <script>
-for (const [dataId, listId] of [['data-new', 'list-new'], ['data', 'list']]) {
+const hide = [];
+for (const [dataId, listId] of [['data-new','list-new'], ['data','list']]) {
   for (const line of document.getElementById(dataId).textContent.trim().split('\n')) {
+    const cells = line.split('|');
+    if (hide.includes(cells[0].trim())) continue;
     const tr = document.getElementById(listId).insertRow();
-    line.split('|').forEach((text, i) => {
+    cells.forEach((text, i) => {
       const td = tr.insertCell();
       td.textContent = text;
-      td.className = ['num', 'q', ''][i];
+      td.className = ['num','q',''][i];
     });
   }
 }
