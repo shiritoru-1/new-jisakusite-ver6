@@ -1,6 +1,7 @@
 <?php
 session_start();
 require __DIR__ . '/lib.php';
+require __DIR__ . '/push.php';
 
 function flash(string $type, string $msg): void
 {
@@ -40,6 +41,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 false,
                 make_author_id()
             );
+            push_notify_later((string)($_POST['push_ep'] ?? ''));
             $_SESSION['last_post'] = $now;
             flash('ok', '書き込みました');
         } catch (BbsException $e) {
@@ -75,6 +77,8 @@ a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .midashi{margin-bottom:40px}
+#notifyBtn{margin-top:12px;padding:6px 16px;border:1px solid var(--field);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.welcome{margin:16px 0 0;font-size:14px;line-height:1.8;color:var(--ink);opacity:.8}
 .midashi h1{margin:20px 0 0;font-size:40px;font-weight:300;letter-spacing:-.01em;line-height:1.2}
 
 .flash{margin:0 0 24px;padding:12px 16px;border-radius:8px;background:var(--soft);font-size:13px;font-weight:400}
@@ -118,11 +122,15 @@ a{color:inherit;text-underline-offset:3px}
   .midashi{margin-bottom:28px}
   .midashi h1{font-size:32px}
 }
-</style>\n</head>
+</style>
+<link rel="manifest" href="manifest.json">
+</head>
 <body id="top">
 <div class="wrap">
   <header class="midashi">
     <h1>BBS</h1>
+    <p class="welcome">ようこそBBS(掲示板)へ！<br>キリ番踏んだりしたらここに書き込んでね～<br>それとまじでなんでもないことでいいんで書き込んでいってください。中の人が喜びます！<br>本当によろしくです。「ども」とかだけでもいいんで！！</p>
+    <button type="button" id="notifyBtn" hidden>通知をオンにする</button>
   </header>
 
   <?php if ($flash): ?>
@@ -130,6 +138,7 @@ a{color:inherit;text-underline-offset:3px}
   <?php endif; ?>
 
   <form class="composer" id="form" method="post" action="index.php" enctype="multipart/form-data">
+    <input type="hidden" name="push_ep">
     <input type="text" name="name" maxlength="20" placeholder="名無しさん" aria-label="名前">
     <textarea name="body" required maxlength="1000" placeholder="本文" aria-label="本文"></textarea>
     <img class="preview" id="preview" alt="添付画像のプレビュー" hidden>
@@ -262,6 +271,51 @@ a{color:inherit;text-underline-offset:3px}
     if (form.dataset.sending === '1') { e.preventDefault(); return; }
     form.dataset.sending = '1'; btn.disabled = true; btn.textContent = '送信中…';
     setTimeout(reset, 10000);
+  });
+})();
+</script>
+<script>
+(function () {
+  var btn = document.getElementById('notifyBtn');
+  var ep = document.getElementById('form').elements.push_ep;
+  if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) return;
+  var inFrame = window.top !== window;
+  function show(sub) {
+    ep.value = sub ? sub.endpoint : '';
+    btn.textContent = sub ? '通知をオフにする' : (inFrame ? '通知設定（別タブで開く）' : '通知をオンにする');
+    btn.hidden = false;
+  }
+  function send(sub, remove) {
+    return fetch('push.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint: sub.endpoint, remove: remove }) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); });
+  }
+  function bytes(s) {
+    var b = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(b, function (c) { return c.charCodeAt(0); });
+  }
+  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.ready.then(function (reg) {
+    reg.pushManager.getSubscription().then(show);
+    btn.onclick = function () {
+      // iframe内では許可ダイアログが出ない端末が多いので、単独ページで設定してもらう
+      if (inFrame && !ep.value) { window.open(location.pathname, '_blank'); return; }
+      // 許可の確認はクリック直後に出す
+      var permission = Notification.requestPermission();
+      btn.disabled = true;
+      reg.pushManager.getSubscription().then(function (sub) {
+        if (sub) {
+          return send(sub, true).then(function () { return sub.unsubscribe(); }).then(function () { show(null); });
+        }
+        return permission.then(function (p) {
+          if (p !== 'granted') { alert('ブラウザの設定で通知を許可してください'); return; }
+          return fetch('push.php?key').then(function (r) { return r.json(); })
+            .then(function (k) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(k.key) }); })
+            .then(function (s) { return send(s, false).then(function () { show(s); }); });
+        });
+      }).catch(function () { alert('通知の設定に失敗しました'); })
+        .then(function () { btn.disabled = false; });
+    };
   });
 })();
 </script>
