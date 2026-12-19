@@ -136,6 +136,140 @@ function prune_old_images(array &$posts): int
     return $removed;
 }
 
+// ----- 画像のメタデータ（撮影場所など）を取り除く -----
+
+// EXIFから向き（1〜8）だけを読む。読めなければ1
+function jpeg_exif_orientation(string $exif): int
+{
+    // $exif は "Exif\0\0" に続くTIFFデータ
+    if (strlen($exif) < 14) return 1;
+    $le = substr($exif, 0, 2) === 'II';
+    if (!$le && substr($exif, 0, 2) !== 'MM') return 1;
+    $u16 = fn (int $o) => unpack($le ? 'v' : 'n', substr($exif, $o, 2))[1] ?? 0;
+    $u32 = fn (int $o) => unpack($le ? 'V' : 'N', substr($exif, $o, 4))[1] ?? 0;
+    $ifd = $u32(4);
+    if ($ifd + 2 > strlen($exif)) return 1;
+    $n = min($u16($ifd), 64);
+    for ($i = 0; $i < $n; $i++) {
+        $e = $ifd + 2 + $i * 12;
+        if ($e + 12 > strlen($exif)) break;
+        if ($u16($e) === 0x0112) {
+            $v = $u16($e + 8);
+            return ($v >= 1 && $v <= 8) ? $v : 1;
+        }
+    }
+    return 1;
+}
+
+// JPEGからEXIF・XMP・IPTC・コメントを削除（向きだけは残す）。画質は変わらない
+function strip_jpeg_metadata(string $d): string
+{
+    $fail = fn () => throw new BbsException('画像を処理できませんでした');
+    $len = strlen($d);
+    if ($len < 4 || substr($d, 0, 2) !== "\xFF\xD8") $fail();
+    $head = '';   // APP0（JFIF）
+    $rest = '';
+    $orientation = 1;
+    $i = 2;
+    while ($i < $len) {
+        if ($d[$i] !== "\xFF") $fail();
+        while ($i < $len && $d[$i] === "\xFF") $i++;   // パディング
+        $m = ord($d[$i]);
+        $i++;
+        if ($m === 0xD8 || ($m >= 0xD0 && $m <= 0xD7) || $m === 0x01) {
+            $rest .= "\xFF" . chr($m);
+            continue;
+        }
+        if ($m === 0xD9) {
+            $rest .= "\xFF\xD9";
+            break;
+        }
+        if ($i + 2 > $len) $fail();
+        $segLen = unpack('n', substr($d, $i, 2))[1];
+        if ($segLen < 2 || $i + $segLen > $len) $fail();
+        $seg = "\xFF" . chr($m) . substr($d, $i, $segLen);
+        if ($m === 0xDA) {                       // 画像データ本体。以降はそのままコピー
+            $rest .= "\xFF" . chr($m) . substr($d, $i);
+            break;
+        }
+        if ($m === 0xE1) {
+            $body = substr($d, $i + 2, $segLen - 2);
+            if (str_starts_with($body, "Exif\0\0")) $orientation = jpeg_exif_orientation(substr($body, 6));
+        } elseif ($m === 0xE0) {
+            $head .= $seg;
+        } elseif ($m === 0xE2 || $m === 0xEE || !($m >= 0xE1 && $m <= 0xEF || $m === 0xFE)) {
+            $rest .= $seg;                       // ICCプロファイル・Adobe・画像構造に必要な部分は残す
+        }
+        $i += $segLen;
+    }
+    $exif = '';
+    if ($orientation > 1) {
+        $tiff = "MM\0\x2A\0\0\0\x08" . "\0\x01" . "\x01\x12\0\x03\0\0\0\x01" . pack('n', $orientation) . "\0\0" . "\0\0\0\0";
+        $body = "Exif\0\0" . $tiff;
+        $exif = "\xFF\xE1" . pack('n', strlen($body) + 2) . $body;
+    }
+    return "\xFF\xD8" . $head . $exif . $rest;
+}
+
+// PNGからEXIF・テキスト情報・更新日時のチャンクを削除
+function strip_png_metadata(string $d): string
+{
+    $len = strlen($d);
+    if ($len < 8 || substr($d, 0, 8) !== "\x89PNG\r\n\x1A\n") throw new BbsException('画像を処理できませんでした');
+    $out = substr($d, 0, 8);
+    $i = 8;
+    while ($i + 12 <= $len) {
+        $size = unpack('N', substr($d, $i, 4))[1];
+        $type = substr($d, $i + 4, 4);
+        $end = $i + 12 + $size;
+        if ($end > $len) throw new BbsException('画像を処理できませんでした');
+        if (!in_array($type, ['eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME'], true)) {
+            $out .= substr($d, $i, 12 + $size);
+        }
+        $i = $end;
+        if ($type === 'IEND') break;
+    }
+    return $out;
+}
+
+// ----- IPアドレスごとの連投制限（IPそのものは保存せず、ハッシュだけ使う） -----
+// 許可されたら0を返して記録する。制限中なら待つべき秒数を返す
+function ip_throttle(): int
+{
+    $interval = (int)cfg('post_interval_sec');
+    $burst = 20;      // この件数まで
+    $window = 600;    // 10分間に
+    $key = substr(hash_hmac('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? ''), cfg('id_secret') . 'throttle'), 0, 16);
+    $file = BBS_DATA_DIR . '/throttle.php';
+
+    return with_lock(function () use ($interval, $burst, $window, $key, $file) {
+        $now = time();
+        $all = [];
+        if (is_file($file)) {
+            $s = (string)file_get_contents($file);
+            $all = json_decode((string)substr($s, strpos($s, "\n") + 1), true) ?: [];
+        }
+        foreach ($all as $k => $times) {
+            $all[$k] = array_values(array_filter($times, fn ($t) => $t > $now - $window));
+            if (!$all[$k]) unset($all[$k]);
+        }
+        $mine = $all[$key] ?? [];
+        $wait = 0;
+        if ($mine && $now - end($mine) < $interval) {
+            $wait = $interval - ($now - end($mine));
+        } elseif (count($mine) >= $burst) {
+            $wait = $mine[0] + $window - $now;
+        }
+        if ($wait <= 0) {
+            $mine[] = $now;
+            $all[$key] = array_slice($mine, -$burst);
+            $wait = 0;
+        }
+        file_put_contents($file, "<?php exit; ?>\n" . json_encode($all), LOCK_EX);
+        return $wait;
+    });
+}
+
 function store_image(array $file): string
 {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
@@ -152,9 +286,15 @@ function store_image(array $file): string
     if (!isset($types[$info['mime']])) {
         throw new BbsException('対応していない形式です（JPEG・PNG・GIFのみ）');
     }
+    $data = (string)file_get_contents($file['tmp_name']);
+    if ($info['mime'] === 'image/jpeg') {
+        $data = strip_jpeg_metadata($data);
+    } elseif ($info['mime'] === 'image/png') {
+        $data = strip_png_metadata($data);
+    }
     $name = bin2hex(random_bytes(16)) . '.' . $types[$info['mime']];
     ensure_dirs();
-    if (!move_uploaded_file($file['tmp_name'], BBS_UPLOAD_DIR . '/' . $name)) {
+    if (file_put_contents(BBS_UPLOAD_DIR . '/' . $name, $data) === false) {
         throw new BbsException('画像の保存に失敗しました');
     }
     return $name;

@@ -30,6 +30,9 @@ function opt(string $key, $default = null)
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $now = time();
     $wait = cfg('post_interval_sec') - ($now - ($_SESSION['last_post'] ?? 0));
+    if ($wait <= 0) {
+        $wait = ip_throttle();   // Cookieを使わない連投も止める
+    }
     if ($wait > 0) {
         flash('err', "連続投稿の制限中です。あと{$wait}秒待ってから書き込んでください");
     } else {

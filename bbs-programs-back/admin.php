@@ -11,17 +11,66 @@ if (isset($_GET['logout'])) {
 }
 
 // ----- ログイン -----
+// ----- ログインの総当たり対策 -----
+// IPごとに15分間で5回まで、サイト全体では15分間で50回まで。超えたら、正しいパスワードでも一時的に受け付けない
+const LOGIN_MAX_PER_IP = 5;
+const LOGIN_MAX_TOTAL = 50;
+const LOGIN_WINDOW = 900;
+
+// 'try'  : 試行を記録して、制限中なら待つ秒数を返す（0なら試行してよい）
+// 'ok'   : ログイン成功。このIPの記録を消す
+function login_guard(string $mode): int
+{
+    $key = substr(hash_hmac('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? ''), cfg('id_secret') . 'login'), 0, 16);
+    $file = BBS_DATA_DIR . '/login_fail.php';
+    return with_lock(function () use ($mode, $key, $file) {
+        $now = time();
+        $d = ['ip' => [], 'all' => []];
+        if (is_file($file)) {
+            $s = (string)file_get_contents($file);
+            $d = json_decode((string)substr($s, strpos($s, "\n") + 1), true) ?: $d;
+        }
+        $recent = fn (array $t) => array_values(array_filter($t, fn ($x) => $x > $now - LOGIN_WINDOW));
+        $d['all'] = $recent($d['all'] ?? []);
+        foreach ($d['ip'] ?? [] as $k => $t) {
+            $d['ip'][$k] = $recent($t);
+            if (!$d['ip'][$k]) unset($d['ip'][$k]);
+        }
+        $mine = $d['ip'][$key] ?? [];
+        $wait = 0;
+        if ($mode === 'ok') {
+            unset($d['ip'][$key]);
+            array_pop($d['all']);
+        } else {
+            if (count($mine) >= LOGIN_MAX_PER_IP) $wait = max($wait, $mine[0] + LOGIN_WINDOW - $now);
+            if (count($d['all']) >= LOGIN_MAX_TOTAL) $wait = max($wait, $d['all'][0] + LOGIN_WINDOW - $now);
+            if ($wait <= 0) {   // 成功するまでは失敗として数える（同時に何回も試されても数え漏れない）
+                $d['ip'][$key] = array_merge($mine, [$now]);
+                $d['all'][] = $now;
+            }
+        }
+        ensure_dirs();
+        file_put_contents($file, "<?php exit; ?>\n" . json_encode($d), LOCK_EX);
+        return max(0, $wait);
+    });
+}
+
 $loginError = '';
 if (isset($_POST['login'])) {
-    if (password_verify((string)($_POST['password'] ?? ''), cfg('admin_password_hash'))) {
+    $wait = login_guard('try');
+    if ($wait > 0) {
+        $loginError = 'ログインの失敗が続いたため、約' . (int)ceil($wait / 60) . '分後にもう一度お試しください';
+    } elseif (password_verify((string)($_POST['password'] ?? ''), cfg('admin_password_hash'))) {
+        login_guard('ok');
         session_regenerate_id(true);
         $_SESSION['admin'] = true;
         $_SESSION['csrf'] = bin2hex(random_bytes(16));
         header('Location: admin.php');
         exit;
+    } else {
+        sleep(1);
+        $loginError = 'パスワードが違います';
     }
-    sleep(1);
-    $loginError = 'パスワードが違います';
 }
 
 if (empty($_SESSION['admin'])) {
