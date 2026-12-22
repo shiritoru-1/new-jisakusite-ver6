@@ -562,3 +562,61 @@ body {
     grid-template-columns: 1fr auto;
   }
 }
+
+/* ===== 今月の写真：note風の記事カード（2026-12-22 追記） ===== */
+
+/* 写真と文章を、中央寄せの1枚のカードとしてつなげる */
+.img,
+.mojiretsu {
+  width: 100%;
+  max-width: 620px;
+  margin-left: auto;
+  margin-right: auto;
+  background: #ffffff;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.08);
+}
+
+.img {
+  border: 1px solid #e8e8e8;
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+}
+
+.mojiretsu {
+  margin-top: 0;
+  margin-bottom: 8px;
+  padding: 30px 34px 34px;
+  border: 1px solid #e8e8e8;
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+}
+
+.mojiretsu p {
+  max-width: none;
+  margin: 0 0 1.6em;
+  font-size: 16px;
+  line-height: 2;
+  letter-spacing: 0.03em;
+  color: #222222;
+}
+
+.mojiretsu p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 767px) {
+  .img {
+    border-radius: 12px 12px 0 0;
+  }
+
+  .mojiretsu {
+    padding: 22px 20px 26px;
+    border-radius: 0 0 12px 12px;
+  }
+
+  .mojiretsu p {
+    font-size: 15.5px;
+    line-height: 1.95;
+    margin-bottom: 1.4em;
+  }
+}
