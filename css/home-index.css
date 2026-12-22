@@ -463,3 +463,102 @@ body {
     font-size: 19px;
   }
 }
+
+/* ===== 長文・セクションの見た目改善（2026-12-22 追記） ===== */
+
+/* カウンターまわりは中央に寄せて帯っぽく */
+.yokonarabi {
+  justify-content: center;
+  text-align: center;
+  margin: 14px 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* 自己紹介文は白いカードに入れて、背景の格子から切り離す */
+.profile__content {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #1d1d1f;
+  padding: 28px;
+}
+
+.profile__description {
+  font-size: 14.5px;
+  line-height: 1.95;
+  color: #333336;
+}
+
+.profile__description p {
+  margin: 0 0 14px;
+}
+
+/* 使える技術：行ごとに細い線で区切る */
+.my-skills .row {
+  border-bottom: 1px solid #d2d2d7;
+  padding: 14px 0;
+}
+
+.my-skills .row:first-child {
+  border-top: 1px solid #d2d2d7;
+}
+
+.my-skills .genre {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+/* 今月の写真 */
+.img {
+  border: 1px solid #1d1d1f;
+}
+
+/* アクセス履歴：行の区切り */
+.access-history .table {
+  row-gap: 0;
+}
+
+.access-history .count,
+.access-history .date {
+  padding: 8px 0;
+  border-bottom: 1px solid #e5e5e7;
+}
+
+@media (max-width: 767px) {
+  .profile {
+    gap: 20px;
+  }
+
+  .profile__visual {
+    --profile-visual-size: 168px;
+    --profile-image-size: 152px;
+  }
+
+  .profile__content {
+    width: 100%;
+    padding: 20px 18px;
+  }
+
+  .profile__name {
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+
+  .profile__description {
+    font-size: 14.5px;
+    line-height: 1.9;
+  }
+
+  .my-skills .row {
+    gap: 4px;
+    padding: 12px 0;
+  }
+
+  .access-history {
+    width: 100%;
+    padding: 8px 0 0;
+  }
+
+  .access-history .table {
+    grid-template-columns: 1fr auto;
+  }
+}

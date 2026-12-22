@@ -179,3 +179,56 @@ td {
     font-size: 13px;
   }
 }
+
+/* ===== 長文・表の見た目改善（2026-12-22 追記） ===== */
+
+/* 表の重い枠線を細い区切り線に */
+th,
+td {
+  border: 0;
+  border-bottom: 1px solid #d2d2d7;
+  padding: 12px 10px;
+  line-height: 1.7;
+}
+
+table {
+  border-top: 1px solid #1d1d1f;
+}
+
+th {
+  color: #86868b;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  vertical-align: top;
+}
+
+td {
+  color: #1d1d1f;
+}
+
+@media (max-width: 720px) {
+  .profile-card {
+    gap: 24px;
+  }
+
+  .profile-card .profile__icon {
+    width: min(168px, 52vw);
+    height: min(168px, 52vw);
+  }
+
+  .profile-card .profile__list {
+    margin-top: 20px;
+  }
+
+  th,
+  td {
+    padding: 10px 8px;
+    font-size: 13.5px;
+  }
+
+  th {
+    width: 30%;
+    font-size: 12.5px;
+  }
+}
