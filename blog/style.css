@@ -33,3 +33,31 @@ body {
   .blog { padding: 16px 16px 64px; }
   .blog h1 { font-size: 1.9rem; }
 }
+
+
+/* ===== レスポンシブ対応（2026-12-22 追記） ===== */
+.blog table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.blog iframe,
+.blog video {
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  /* .mainpage-margin と二重になっていた左右余白を詰める */
+  .blog {
+    padding: 16px 4px 64px;
+  }
+
+  .blog h2 {
+    font-size: 1.4rem;
+  }
+
+  .blog pre {
+    padding: 12px;
+  }
+}

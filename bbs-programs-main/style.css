@@ -10,3 +10,15 @@
       height: 100vh;
       border: none;
     }
+
+/* ===== レスポンシブ対応（2026-12-22 追記） ===== */
+/* iframe が左余白の分だけ右にはみ出していたのを直し、
+   左の細いサイドバー（44px）の右から全面に広げる */
+.mainpage-margin {
+  margin: 0 0 0 44px;
+}
+
+iframe {
+  width: 100%;
+  height: 100dvh;
+}

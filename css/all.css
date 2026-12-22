@@ -50,3 +50,63 @@
   margin-top: 10px;
   margin-bottom: 10px;
 }
+
+/* ===== レスポンシブ対応（2026-12-22 追記） ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+p,
+li,
+th,
+td {
+  overflow-wrap: break-word;
+}
+
+/* 見出しは画面幅に合わせて滑らかに縮む */
+.midashi h1 {
+  font-size: clamp(28px, 6vw, 40px);
+}
+
+.midashi h2 {
+  font-size: clamp(22px, 5vw, 30px);
+}
+
+@media (max-width: 767px) {
+  /* 左の細いサイドバー（44px）に重ならない範囲で余白を詰める */
+  .mainpage-margin {
+    margin-left: 56px;
+    margin-right: 16px;
+  }
+
+  .midashi {
+    margin-bottom: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .mainpage-margin {
+    margin-left: 52px;
+    margin-right: 12px;
+  }
+}

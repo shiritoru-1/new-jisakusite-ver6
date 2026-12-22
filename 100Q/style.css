@@ -16,3 +16,25 @@ p {
  .qa-table td:last-child{grid-column:2;padding:0 16px 14px 8px}
 }
 
+
+
+/* ===== レスポンシブ対応（2026-12-22 追記） ===== */
+/* 先頭の p { margin-block: 1000px 0 } は全ての段落の上に
+   1000px 空いてしまうため、通常の余白に戻す */
+p {
+  margin-block: 0 8px;
+}
+
+.qa-table {
+  max-width: 100%;
+}
+
+@media (max-width: 560px) {
+  .qa-table {
+    font-size: 14px;
+  }
+
+  .qa-table tr {
+    grid-template-columns: 2.8em 1fr;
+  }
+}

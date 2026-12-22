@@ -394,3 +394,72 @@ body {
     margin: 0;
     white-space: nowrap;
   }
+
+/* ===== レスポンシブ対応（2026-12-22 追記） ===== */
+
+/* 横並びは入り切らなければ折り返す */
+.yokonarabi {
+  flex-wrap: wrap;
+}
+
+.yokonarabi .box {
+  min-width: 0;
+}
+
+.yokonarabi img,
+.profile__content img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 相互リンクカードは狭い画面でもはみ出さない */
+.kl-wrap {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+.access-history {
+  width: min(340px, 100%);
+}
+
+@media (max-width: 767px) {
+  .shiritoru-marquee {
+    font-size: 1.1rem;
+  }
+
+  .profile {
+    gap: 24px;
+  }
+
+  .my-skills .genre,
+  .my-skills .items {
+    font-size: 14px;
+  }
+
+  .access-history .table {
+    column-gap: 16px;
+  }
+
+  .access-history .count {
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .access-history .date {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 380px) {
+  .profile__visual {
+    --profile-visual-size: min(205px, 72vw);
+    --profile-image-size: min(187px, 66vw);
+  }
+
+  .kl-wrap .kl-text {
+    padding: 16px;
+  }
+
+  .kl-wrap .kl-name {
+    font-size: 19px;
+  }
+}

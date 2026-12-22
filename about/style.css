@@ -135,3 +135,47 @@ th {
   width: 30%;
   font-weight: 700;
 }
+
+/* ===== レスポンシブ対応（2026-12-22 追記） ===== */
+.profile-card .midashi,
+.profile-card .profile__value {
+  min-width: 0;
+}
+
+.profile-card .profile__value,
+th,
+td {
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 720px) {
+  /* .mainpage-margin と二重になっていた余白をスマホでは外す */
+  body {
+    padding: 0;
+  }
+
+  .profile-card {
+    gap: 28px;
+  }
+
+  .profile-card .profile__icon {
+    width: min(240px, 70vw);
+    height: min(240px, 70vw);
+  }
+
+  .profile-card .profile__row {
+    gap: 12px;
+    padding: 12px 0;
+    font-size: 14px;
+  }
+
+  .profile-card .profile__label {
+    width: 76px;
+  }
+
+  th,
+  td {
+    padding: 8px;
+    font-size: 13px;
+  }
+}
