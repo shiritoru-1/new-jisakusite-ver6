@@ -140,8 +140,7 @@ td {
 }
 
 /* 長文の段落：行間と段落間を空けて、羅列に見えないように */
-.mainpage-margin > p,
-.mojiretsu p {
+.mainpage-margin > p {
   max-width: 42em;
   margin: 0 0 1.1em;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
@@ -154,18 +153,8 @@ td {
   overflow-wrap: break-word;
 }
 
-.mainpage-margin > p:last-child,
-.mojiretsu p:last-child {
+.mainpage-margin > p:last-child {
   margin-bottom: 0;
-}
-
-/* 写真の説明文は引用っぽく左線でまとめる */
-.mojiretsu {
-  max-width: 42em;
-  margin-top: 20px;
-  margin-bottom: 8px;
-  padding: 4px 0 4px 18px;
-  border-left: 2px solid #1d1d1f;
 }
 
 @media (max-width: 767px) {
@@ -183,14 +172,478 @@ td {
     margin-top: 16px;
   }
 
-  .mainpage-margin > p,
-  .mojiretsu p {
+  .mainpage-margin > p {
     font-size: 15px;
     line-height: 1.9;
     margin-bottom: 1em;
   }
 
-  .mojiretsu {
-    padding-left: 14px;
+}
+
+/* ===== ホワイト / ダークモード・フッター・切替UI（2026-12-23 追記） =====
+   色は既存の言語（#1d1d1f / #6e6e73 / #86868b / 細い線）のまま反転させる。
+   初期値はホワイト（OS設定には引っ張られない）。切替は js/site-controls.js。 */
+
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --shr-bg: #ffffff;
+  --shr-ink: #1d1d1f;
+  --shr-sub: #6e6e73;
+  --shr-faint: #86868b;
+  --shr-line: #1d1d1f;
+  --shr-line-soft: #d2d2d7;
+  --shr-line-faint: #e5e5e7;
+  --shr-grid: #dadada;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --shr-bg: #101012;
+  --shr-ink: #f5f5f7;
+  --shr-sub: #a1a1a6;
+  --shr-faint: #86868b;
+  --shr-line: #f5f5f7;
+  --shr-line-soft: #3a3a3c;
+  --shr-line-faint: #2c2c2e;
+  --shr-grid: #26262a;
+}
+
+/* 背景の格子 */
+html[data-theme="dark"] body {
+  background-color: var(--shr-bg);
+  background-image:
+    linear-gradient(to right, var(--shr-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--shr-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  color: var(--shr-ink);
+}
+
+/* 見出し・本文（all.css の既存指定の色だけ差し替える） */
+html[data-theme="dark"] .midashi h1,
+html[data-theme="dark"] .midashi h2 {
+  color: var(--shr-ink);
+}
+
+html[data-theme="dark"] .mainpage-margin > .midashi {
+  border-top-color: var(--shr-line);
+}
+
+html[data-theme="dark"] .mainpage-margin > p {
+  color: #d6d6da;
+}
+
+html[data-theme="dark"] a {
+  color: #8ab4f8;
+}
+html[data-theme="dark"] a:visited {
+  color: #c4a7e7;
+}
+
+/* フォーム部品（BBS等の入力欄が白地に黒文字で浮かないように） */
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: #1c1c1e;
+  color: var(--shr-ink);
+  border-color: var(--shr-line-soft);
+}
+
+/* --- トップページ --- */
+html[data-theme="dark"] .shiritoru-marquee {
+  background: var(--shr-bg);
+  color: var(--shr-ink);
+  border-top-color: var(--shr-line);
+  border-bottom-color: var(--shr-line);
+}
+
+/* About Me（元のデザインのまま、色だけ読める範囲で） */
+html[data-theme="dark"] .profile {
+  --profile-text: #f5f5f7;
+  --profile-subtext: #a1a1a6;
+  --profile-wave: #2c2c2e;
+}
+
+html[data-theme="dark"] .my-skills .row {
+  border-bottom-color: var(--shr-line-soft);
+}
+html[data-theme="dark"] .my-skills .row:first-child {
+  border-top-color: var(--shr-line-soft);
+}
+html[data-theme="dark"] .my-skills .genre {
+  color: var(--shr-faint);
+}
+html[data-theme="dark"] .my-skills .items {
+  color: var(--shr-ink);
+}
+
+/* 相互リンク（ダーク時）
+   以前は枠が真っ白な線＋バナー部分が全面真っ白で、暗い背景に
+   白い長方形が浮いて眩しかった。枠は柔らかい線に落とし、カードに
+   薄い面を敷いて格子が透けないようにし、バナーは白地のまま
+   内側に余白を取って小さく収める（白地前提の画像なので白は維持）。 */
+html[data-theme="dark"] .kl-wrap .kl-card {
+  color: var(--shr-ink);
+  background: #1c1c1e;
+  border-color: var(--shr-line-soft);
+}
+html[data-theme="dark"] .kl-wrap .kl-card:hover {
+  border-color: var(--shr-sub);
+}
+html[data-theme="dark"] .kl-wrap .kl-desc {
+  color: var(--shr-sub);
+}
+html[data-theme="dark"] .kl-wrap .kl-img {
+  border-top-color: var(--shr-line-soft);
+  background: #d9d9de; /* バナーは白地前提なので残すが、眩しさを落とす */
+  padding: 10px;
+  filter: brightness(0.92);
+}
+
+/* sougoページ: 自サイトのバナー（黒文字・透過）はダークで読めなくなるので
+   白地を敷く。コードも本文色に合わせる。 */
+html[data-theme="dark"] .sougo-banner {
+  background: #f5f5f7;
+  padding: 8px;
+  border: 1px solid var(--shr-line-soft);
+}
+html[data-theme="dark"] .sougo-code {
+  color: var(--shr-sub);
+}
+
+html[data-theme="dark"] .access-history,
+html[data-theme="dark"] .access-history .count {
+  color: var(--shr-ink);
+}
+html[data-theme="dark"] .access-history .date {
+  color: var(--shr-faint);
+}
+html[data-theme="dark"] .access-history .count,
+html[data-theme="dark"] .access-history .date {
+  border-bottom-color: var(--shr-line-faint);
+}
+
+/* カウンター */
+html[data-theme="dark"] .shr-counter__digit {
+  color: var(--shr-ink);
+}
+html[data-theme="dark"] .shr-counter__bar {
+  background: var(--shr-line-faint);
+}
+html[data-theme="dark"] .shr-counter__bar i {
+  background: var(--shr-ink);
+}
+html[data-theme="dark"] .shr-counter__bar-label {
+  color: var(--shr-sub);
+}
+html[data-theme="dark"] .shr-counter__kiriban {
+  color: var(--shr-sub) !important;
+}
+
+/* BBS書き込み促進ポップアップ（index内の<style>の色だけ上書き） */
+html[data-theme="dark"] #bbs-pop {
+  background: var(--shr-bg);
+  color: var(--shr-ink);
+  border-color: var(--shr-line);
+}
+html[data-theme="dark"] #bbs-pop .x {
+  color: var(--shr-faint);
+}
+html[data-theme="dark"] #bbs-pop .x:hover {
+  color: var(--shr-ink);
+}
+html[data-theme="dark"] #bbs-pop .go {
+  border-top-color: var(--shr-line);
+  color: var(--shr-ink);
+}
+html[data-theme="dark"] #bbs-pop .go:hover {
+  background: var(--shr-ink);
+  color: var(--shr-bg);
+}
+html[data-theme="dark"] #bbs-pop .never {
+  border-top-color: var(--shr-line);
+  color: var(--shr-faint);
+}
+html[data-theme="dark"] #bbs-pop .never:hover {
+  color: var(--shr-ink);
+}
+
+/* サイドバー */
+html[data-theme="dark"] .shr-sidebar {
+  --shr-bg: #101012;
+  --shr-fg: #f5f5f7;
+}
+html[data-theme="dark"] .shr-sidebar::after {
+  background: #f5f5f7;
+}
+html[data-theme="dark"] .shr-overlay {
+  background: rgba(0, 0, 0, .45);
+}
+
+/* --- Aboutページ --- */
+html[data-theme="dark"] .profile-card {
+  color: var(--shr-ink);
+}
+html[data-theme="dark"] .profile-card .profile__icon {
+  background: var(--shr-line-faint);
+}
+html[data-theme="dark"] .profile-card .midashi h1 {
+  color: var(--shr-ink);
+}
+html[data-theme="dark"] .profile-card .profile__list {
+  border-top-color: var(--shr-line-soft);
+}
+html[data-theme="dark"] .profile-card .profile__row {
+  border-bottom-color: var(--shr-line-soft);
+}
+html[data-theme="dark"] .profile-card .profile__label {
+  color: var(--shr-faint);
+}
+html[data-theme="dark"] .profile-card .profile__value {
+  color: var(--shr-ink);
+}
+html[data-theme="dark"] table {
+  border-top-color: var(--shr-line);
+}
+html[data-theme="dark"] th,
+html[data-theme="dark"] td {
+  border-bottom-color: var(--shr-line-soft);
+}
+html[data-theme="dark"] th {
+  color: var(--shr-faint);
+}
+html[data-theme="dark"] td {
+  color: var(--shr-ink);
+}
+
+/* --- Blog --- */
+html[data-theme="dark"] body {
+  --line: #3a3a3c;
+  --ink: #f5f5f7;
+  --sub: #a1a1a6;
+}
+html[data-theme="dark"] .blog a {
+  color: #8ab4f8;
+}
+html[data-theme="dark"] .blog .posts li {
+  background: transparent;
+  border-color: var(--shr-line-soft);
+}
+html[data-theme="dark"] .blog .posts a {
+  color: #8ab4f8;
+}
+html[data-theme="dark"] .blog pre,
+html[data-theme="dark"] .blog code {
+  background: #1c1c1e;
+  border-color: var(--shr-line-soft);
+}
+html[data-theme="dark"] .blog blockquote {
+  border-left-color: var(--shr-line);
+}
+
+/* --- 100Q --- */
+html[data-theme="dark"] .qa-table {
+  background: transparent;
+  color: var(--shr-ink);
+  border-color: var(--shr-line-soft);
+}
+html[data-theme="dark"] .qa-table td {
+  border-bottom-color: var(--shr-line-faint);
+}
+html[data-theme="dark"] .qa-table .num {
+  color: var(--shr-faint);
+}
+html[data-theme="dark"] .qa-table .q {
+  color: var(--shr-sub);
+}
+@media (max-width: 560px) {
+  html[data-theme="dark"] .qa-table tr {
+    border-bottom-color: var(--shr-line-faint);
+  }
+}
+
+/* ===== 切替UI（サイドバーの中） =====
+   開いたパネルではメニューの下に文字の選択肢を並べ、現在の選択に
+   下線を引く（メニューの現在地表示と同じ言語）。
+   閉じたレールでは一番下に「EN」と白黒半分の丸だけ置く。
+   どちらも枠や背景は持たず、サイドバーの文字色にそのまま乗る。 */
+.shr-controls button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.shr-controls button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* パネル内（SNSの下） */
+.shr-controls--panel {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid;
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
+}
+.shr-controls__row {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: .03em;
+  color: inherit;
+}
+.shr-controls__sep {
+  opacity: .35;
+}
+.shr-controls__row button {
+  padding: 2px 0;
+  opacity: .35;
+  transition: opacity .5s cubic-bezier(.22, .61, .36, 1);
+}
+.shr-controls__row button:hover {
+  opacity: .6;
+}
+.shr-controls__row button.is-current {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+/* 行全体は薄く、現在の選択だけ濃く見せる */
+.shr-controls__row button.is-current {
+  opacity: 1;
+}
+
+/* レール内（一番下） */
+.shr-controls--rail {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.shr-controls__lang {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .18em;
+  line-height: 1;
+  padding: 4px 2px 4px 4px; /* letter-spacing 分の右の空きを相殺 */
+  opacity: .6;
+  transition: opacity .5s cubic-bezier(.22, .61, .36, 1);
+}
+.shr-controls__lang:hover {
+  opacity: 1;
+}
+.shr-controls__theme {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  opacity: .6;
+  transition: opacity .5s cubic-bezier(.22, .61, .36, 1);
+}
+.shr-controls__theme:hover {
+  opacity: 1;
+}
+.shr-controls__theme span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(to right, currentColor 50%, transparent 50%);
+}
+
+/* サイドバーが無いページ（kansya等）: 左下に小さく固定 */
+.shr-controls--fallback {
+  position: fixed;
+  left: 16px;
+  bottom: 14px;
+  z-index: 9002;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  color: var(--shr-ink);
+  font-family: "Chillax", "Noto Sans JP", "Hiragino Sans", sans-serif;
+}
+.shr-controls--fallback .shr-controls__row {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ===== フッター =====
+   all.css のセクション区切り（細い黒線＋軽い見出し）と同じ言語で、
+   サイト名・ページへのリンク・© だけの簡素なもの。 */
+.shr-site-footer {
+  margin-top: 72px;
+  padding: 28px 0 8px;
+  border-top: 1px solid var(--shr-line);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Hiragino Sans", "Noto Sans JP", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+}
+.shr-site-footer__name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--shr-ink);
+}
+.shr-site-footer__name a {
+  color: inherit;
+  text-decoration: none;
+}
+.shr-site-footer__name a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.shr-site-footer nav {
+  margin-top: 18px;
+}
+.shr-site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shr-site-footer nav a {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--shr-sub);
+  text-decoration: none;
+}
+.shr-site-footer nav a:hover {
+  color: var(--shr-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.shr-site-footer__copy {
+  margin: 26px 0 0;
+  font-size: 12.5px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  color: var(--shr-faint);
+}
+/* フッターが入ったページでは本文下の余白を二重にしない */
+.mainpage-margin:has(> .shr-site-footer) {
+  padding-bottom: 40px;
+}
+@media (max-width: 767px) {
+  .shr-site-footer {
+    margin-top: 52px;
+    padding-top: 22px;
+  }
+  .shr-site-footer__name {
+    font-size: 18px;
   }
 }

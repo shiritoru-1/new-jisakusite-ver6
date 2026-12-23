@@ -127,7 +127,8 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     } elseif (isset($_GET['latest'])) {
         $posts = load_posts();
         $p = end($posts);
-        echo json_encode($p ? ['no' => $p['no'], 'name' => $p['name'], 'body' => mb_strimwidth($p['body'], 0, 100, '…', 'UTF-8')] : new stdClass());
+        $lang = (($_COOKIE['shr-lang'] ?? '') === 'en') ? 'en' : 'ja';
+        echo json_encode($p ? ['no' => $p['no'], 'name' => $p['name'], 'body' => mb_strimwidth($p['body'], 0, 100, '…', 'UTF-8'), 'lang' => $lang] : ['lang' => $lang]);
     } elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
         $in = json_decode((string)file_get_contents('php://input'), true);
         $url = (string)($in['endpoint'] ?? '');

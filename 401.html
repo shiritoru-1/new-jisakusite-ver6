@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>/* 表示前に保存済みの言語・テーマを当てる（初期値は日本語・ホワイト）。保存先はcookieとlocalStorageの両方で、どちらかに残っていれば拾う */(function(){function c(k){var m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}function g(k){try{return c(k)||localStorage.getItem(k)}catch(e){try{return c(k)}catch(e2){return null}}}var t=g('shr-theme'),l=g('shr-lang');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.lang=l==='en'?'en':'ja';})();</script>
     <title>401 | Unauthorized</title>
+    <!-- エラーページは任意の深さのURLで表示されうるため、参照はルート相対にする -->
+    <link rel="stylesheet" href="/css/all.css?v=20261223i">
     <style>
         body {
             margin: 0;
@@ -34,15 +37,34 @@
             line-height: 1.6;
             word-break: break-all;
         }
+        /* 言語に応じて片方だけ表示（表示前初期化で html[lang] が付く） */
+        html[lang="en"] .lang-ja,
+        html:not([lang="en"]) .lang-en {
+            display: none;
+        }
+        /* ダーク: all.cssの格子背景は出さず、簡素なまま反転する */
+        html[data-theme="dark"] body {
+            background: #101012;
+            color: #f5f5f7;
+        }
+        html[data-theme="dark"] p {
+            color: #a1a1a6;
+        }
+        .shr-controls--fallback {
+            font-family: inherit;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>401 | Unauthorized</h1>
         <p>
-            Sorry! Authentication is required to access this resource.<br>
-            ごめんなさい！このリソースにアクセスするには認証が必要です。
+            <span class="lang-ja" lang="ja">ごめんなさい！このリソースにアクセスするには認証が必要です。</span>
+            <span class="lang-en" lang="en">Sorry! Authentication is required to access this resource.</span>
         </p>
     </div>
+<!-- 日英・ホワイト/ダーク切替 -->
+<script src="/js/i18n-en.js?v=20261223i" defer></script>
+<script src="/js/site-controls.js?v=20261223i" defer></script>
 </body>
 </html>

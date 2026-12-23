@@ -80,11 +80,12 @@ if (empty($_SESSION['admin'])) {
     <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* 表示前に保存済みの言語・テーマを当てる（初期値は日本語・ホワイト）。保存先はcookieとlocalStorageの両方で、どちらかに残っていれば拾う */(function(){function c(k){var m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}function g(k){try{return c(k)||localStorage.getItem(k)}catch(e){try{return c(k)}catch(e2){return null}}}var t=g('shr-theme'),l=g('shr-lang');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.lang=l==='en'?'en':'ja';})();</script>
     <meta name="robots" content="noindex">
     <title>BBS 管理</title>
     <style>
-      :root { --ink:#1d1d1f; --bg:#f2f2f7; --card:#fff; --field:#f2f2f7; --err:#b3261e; color-scheme:light dark; }
-      @media (prefers-color-scheme: dark) { :root { --ink:#f5f5f7; --bg:#000; --card:#1c1c1e; --field:#2c2c2e; --err:#ff8a80; } }
+      :root { --ink:#1d1d1f; --bg:#f2f2f7; --card:#fff; --field:#f2f2f7; --err:#b3261e; color-scheme:light; }
+      html[data-theme="dark"] { --ink:#f5f5f7; --bg:#101012; --card:#1c1c1e; --field:#2c2c2e; --err:#ff8a80; color-scheme:dark; }
       body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
              background:var(--bg); font-family: system-ui, "Hiragino Sans", "Yu Gothic", sans-serif; color:var(--ink); }
       .card { background:var(--card); border-radius:22px; padding:28px 24px; width:min(320px, 90vw); box-shadow:0 10px 30px rgba(0,0,0,.08); }
@@ -98,10 +99,12 @@ if (empty($_SESSION['admin'])) {
       <form class="card" method="post" action="admin.php">
         <h1>BBS 管理画面</h1>
         <?php if ($loginError !== ''): ?><p class="err"><?= h($loginError) ?></p><?php endif; ?>
-        <input type="password" name="password" placeholder="管理用パスワード" required autofocus autocomplete="current-password">
+        <input type="password" name="password" placeholder="管理用パスワード" aria-label="管理用パスワード" required autofocus autocomplete="current-password">
         <button type="submit" name="login" value="1">ログイン</button>
       </form>
-    </body>
+    <!-- 日英・ホワイト/ダーク追従 -->
+<script src="bbs-theme.js?v=20261223h"></script>
+</body>
     </html>
     <?php
     exit;
@@ -110,7 +113,7 @@ if (empty($_SESSION['admin'])) {
 // ----- 管理操作 -----
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
-        exit('不正なリクエストです');
+        exit(($_COOKIE['shr-lang'] ?? '') === 'en' ? 'Invalid request.' : '不正なリクエストです');
     }
     $action = (string)($_POST['action'] ?? '');
 
@@ -166,11 +169,12 @@ $csrf = $_SESSION['csrf'];
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* 表示前に保存済みの言語・テーマを当てる（初期値は日本語・ホワイト）。保存先はcookieとlocalStorageの両方で、どちらかに残っていれば拾う */(function(){function c(k){var m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}function g(k){try{return c(k)||localStorage.getItem(k)}catch(e){try{return c(k)}catch(e2){return null}}}var t=g('shr-theme'),l=g('shr-lang');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.lang=l==='en'?'en':'ja';})();</script>
 <meta name="robots" content="noindex">
 <title>BBS 管理</title>
 <style>
-:root { --ink:#1d1d1f; --sub:#8e8e93; --bg:#f2f2f7; --card:#fff; --line:rgba(0,0,0,.07); --navy:rgb(17,21,54); --danger-bg:#fdecea; --danger:#b3261e; --ok:#34c759; --warn:#ff9f0a; color-scheme:light dark; }
-@media (prefers-color-scheme: dark) { :root { --ink:#f5f5f7; --sub:#98989d; --bg:#000; --card:#1c1c1e; --line:rgba(255,255,255,.1); --navy:#5e6ad2; --danger-bg:#3a1c1a; --danger:#ff8a80; } }
+:root { --ink:#1d1d1f; --sub:#8e8e93; --bg:#f2f2f7; --card:#fff; --line:rgba(0,0,0,.07); --navy:rgb(17,21,54); --danger-bg:#fdecea; --danger:#b3261e; --ok:#34c759; --warn:#ff9f0a; color-scheme:light; }
+html[data-theme="dark"] { --ink:#f5f5f7; --sub:#98989d; --bg:#101012; --card:#1c1c1e; --line:rgba(255,255,255,.1); --navy:#5e6ad2; --danger-bg:#3a1c1a; --danger:#ff8a80; color-scheme:dark; }
 * { box-sizing:border-box; }
 body { margin:0; font-family: system-ui, "Hiragino Sans", "Yu Gothic", sans-serif; background:var(--bg); color:var(--ink); font-size:14px; line-height:1.6; }
 header { position:sticky; top:0; z-index:5; background:color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter:blur(16px); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); }
@@ -263,10 +267,10 @@ button.danger { background:var(--danger-bg); color:var(--danger); padding:6px 14
     <form method="post" action="admin.php" enctype="multipart/form-data" id="postForm">
       <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
       <input type="hidden" name="action" value="post">
-      <input type="text" name="name" maxlength="20" placeholder="名前（省略で「名無しさん」）">
-      <textarea name="body" id="body" required maxlength="1000" placeholder="本文（Ctrl / ⌘ + Enter で送信）"></textarea>
+      <input type="text" name="name" maxlength="20" placeholder="名前（省略で「名無しさん」）" aria-label="名前">
+      <textarea name="body" id="body" required maxlength="1000" placeholder="本文（Ctrl / ⌘ + Enter で送信）" aria-label="本文"></textarea>
       <div class="counter"><span id="cnt">0</span> / 1000</div>
-      <input type="file" name="image" accept="image/jpeg,image/png,image/gif">
+      <input type="file" name="image" accept="image/jpeg,image/png,image/gif" aria-label="画像（任意・1枚まで）">
       <div><button type="submit" id="postBtn">書き込む</button></div>
     </form>
   </section>
@@ -274,7 +278,7 @@ button.danger { background:var(--danger-bg); color:var(--danger); padding:6px 14
   <section class="card">
     <h2>書き込み一覧（新しい順）</h2>
     <div class="tools">
-      <input type="search" id="q" placeholder="名前・本文・IDで検索">
+      <input type="search" id="q" placeholder="名前・本文・IDで検索" aria-label="名前・本文・IDで検索">
       <div class="chips">
         <button type="button" class="chip on" data-f="all">すべて</button>
         <button type="button" class="chip" data-f="img">画像あり</button>
@@ -294,7 +298,7 @@ button.danger { background:var(--danger-bg); color:var(--danger); padding:6px 14
         <div class="main">
           <div class="meta">
             <span class="no">#<?= (int)$p['no'] ?></span>
-            <span><?= h($p['name']) ?></span>
+            <span class="name"><?= h($p['name']) ?></span>
             <span><?= h($p['created']) ?></span>
             <?php if (!empty($p['is_admin'])): ?><span class="badge">管理者</span>
             <?php elseif (!empty($p['author_id'])): ?><button type="button" class="idbtn" title="このIDの投稿だけ表示">ID:<?= h($p['author_id']) ?></button><?php endif; ?>
@@ -399,5 +403,7 @@ button.danger { background:var(--danger-bg); color:var(--danger); padding:6px 14
   apply();
 })();
 </script>
+<!-- 日英・ホワイト/ダーク追従 -->
+<script src="bbs-theme.js?v=20261223h"></script>
 </body>
 </html>

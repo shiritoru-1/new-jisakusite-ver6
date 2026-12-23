@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="../css/background.css">
-<link rel="stylesheet" href="../css/all.css">
-<link rel="stylesheet" href="style.css"><meta property="og:image" content="https://shiritoru.com/ogp.png">
+<script>/* 表示前に保存済みの言語・テーマを当てる（初期値は日本語・ホワイト）。保存先はcookieとlocalStorageの両方で、どちらかに残っていれば拾う */(function(){function c(k){var m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}function g(k){try{return c(k)||localStorage.getItem(k)}catch(e){try{return c(k)}catch(e2){return null}}}var t=g('shr-theme'),l=g('shr-lang');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.lang=l==='en'?'en':'ja';})();</script>
+<link rel="stylesheet" href="../css/background.css?v=20261223i">
+<link rel="stylesheet" href="../css/all.css?v=20261223i">
+<link rel="stylesheet" href="style.css?v=20261223i"><meta property="og:image" content="https://shiritoru.com/ogp.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -126,6 +127,9 @@
 </div>
 
 <!-- サイドバーの読み込み -->
-<script src="../sidebar/shr-sidebar.js" defer></script>
+<script src="../sidebar/shr-sidebar.js?v=20261223i" defer></script>
+<!-- 日英・ホワイト/ダーク切替とフッター -->
+<script src="../js/i18n-en.js?v=20261223i" defer></script>
+<script src="../js/site-controls.js?v=20261223i" defer></script>
 </body> 
 </html>

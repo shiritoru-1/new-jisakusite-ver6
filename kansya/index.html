@@ -3,24 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* 表示前に保存済みの言語・テーマを当てる（初期値は日本語・ホワイト）。保存先はcookieとlocalStorageの両方で、どちらかに残っていれば拾う */(function(){function c(k){var m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}function g(k){try{return c(k)||localStorage.getItem(k)}catch(e){try{return c(k)}catch(e2){return null}}}var t=g('shr-theme'),l=g('shr-lang');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.lang=l==='en'?'en':'ja';})();</script>
 <title> </title>
+<link rel="stylesheet" href="../css/all.css?v=20261223i">
 <style>
-  html, body { height:100%; margin:0; background:#000; color:#fff; font-family:system-ui, sans-serif; }
+  /* ホワイト時は白背景・黒文字、ダーク時は従来どおり黒背景・白文字。
+     JS無効時は従来の黒画面のまま（初期化スクリプトが data-theme を付ける） */
+  :root { --kansya-bg:#000; --kansya-fg:#fff; }
+  html[data-theme="light"] { --kansya-bg:#fff; --kansya-fg:#000; }
+  html[data-theme="dark"] { --kansya-bg:#000; --kansya-fg:#fff; }
+  html, body { height:100%; margin:0; background:var(--kansya-bg); color:var(--kansya-fg); font-family:system-ui, sans-serif; }
+  /* all.cssのダーク時格子背景を打ち消す（同詳細度で後勝ち） */
+  html[data-theme] body { background:var(--kansya-bg); color:var(--kansya-fg); }
   video { position:fixed; inset:0; width:100%; height:100%; object-fit:contain; }
-  button { position:fixed; inset:0; width:100%; height:100%; background:#000; border:0; color:#fff; font-size:1.5rem; cursor:pointer; }
+  #play { position:fixed; inset:0; width:100%; height:100%; background:var(--kansya-bg); border:0; color:var(--kansya-fg); font-size:1.5rem; cursor:pointer; }
+  /* ボタン文言は言語に応じて片方だけ表示 */
+  html[lang="en"] .lang-ja,
+  html:not([lang="en"]) .lang-en { display:none; }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
   <video id="v" src="video.mp4" preload="auto" playsinline loop hidden></video>
-  <button id="play">Please click the screen</button>
+  <button id="play"><span class="lang-ja" lang="ja">画面をクリックしてね</span><span class="lang-en" lang="en">Please click the screen</span></button>
 <script>
   const v = document.getElementById('v');
   const play = document.getElementById('play');
   play.onclick = () => {
     v.hidden = false; play.hidden = true;
-    v.play().catch(() => alert('エラー吐いちゃった...ごめんね。あ、本来リリックロール流れるはずだったんだは'));
+    v.play().catch(() => alert((function(){try{var m=document.cookie.match(/(?:^|; )shr-lang=([^;]*)/);return (m?decodeURIComponent(m[1]):localStorage.getItem('shr-lang'))==='en'}catch(e){return false}})() ? 'It threw an error... sorry. A lyric roll was supposed to play here.' : 'エラー吐いちゃった...ごめんね。あ、本来リリックロール流れるはずだったんだは'));
   };
 </script>
+<!-- 日英・ホワイト/ダーク切替とフッター -->
+<script src="../js/i18n-en.js?v=20261223i" defer></script>
+<script src="../js/site-controls.js?v=20261223i" defer></script>
 </body>
 </html>

@@ -1,3 +1,16 @@
 [
-  { "id": "1", "title": "サイトリニューアルした！！", "date": "2026-12-13", "desc": "サイトリニューアルしたった", "tags": ["その他"] }
+  {
+    "id": "1",
+    "title": "サイトリニューアルした！！",
+    "date": "2026-12-13",
+    "desc": "サイトリニューアルしたった",
+    "tags": [
+      "その他"
+    ],
+    "title_en": "I redesigned the site!!",
+    "desc_en": "Redesigned the site, I did.",
+    "tags_en": [
+      "Other"
+    ]
+  }
 ]

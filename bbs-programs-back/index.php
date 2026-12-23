@@ -70,35 +70,37 @@ $visible = ($showAll || $total <= $perPage) ? $total : $perPage;
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* 表示前に保存済みの言語・テーマを当てる（初期値は日本語・ホワイト）。保存先はcookieとlocalStorageの両方で、どちらかに残っていれば拾う */(function(){function c(k){var m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}function g(k){try{return c(k)||localStorage.getItem(k)}catch(e){try{return c(k)}catch(e2){return null}}}var t=g('shr-theme'),l=g('shr-lang');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.lang=l==='en'?'en':'ja';})();</script>
 <title>BBS</title>
 <style>
-:root{--ink:#1d1d1f;--sub:#6e6e73;--line:#e8e8ed;--field:#d2d2d7;--soft:#f5f5f7;--accent:#4a76a8}
+:root{--bg:#fff;--surface:#fff;--ink:#1d1d1f;--sub:#6e6e73;--line:#e8e8ed;--field:#d2d2d7;--soft:#f5f5f7;--placeholder:#8e8e93;--accent:#4a76a8;--accent-bg:#4a76a8;--accent-bg-hover:#3d648f;--err-ink:#a3403a;--err-bg:#fbf2f1;--shadow:rgba(0,0,0,.1);color-scheme:light}
+html[data-theme="dark"]{--bg:#101012;--surface:#1c1c1e;--ink:#f5f5f7;--sub:#a1a1a6;--line:#2c2c2e;--field:#3a3a3c;--soft:#1c1c1e;--accent:#8ab4f8;--accent-bg-hover:#5b87bb;--err-ink:#ff8a80;--err-bg:#3a1c1a;--shadow:rgba(0,0,0,.5);color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px;font-weight:300;line-height:1.85;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px;font-weight:300;line-height:1.85;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 .wrap{max-width:680px;margin:0 auto;padding:48px 24px 120px}
 a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .midashi{margin-bottom:40px}
-#notifyBtn{margin-top:12px;padding:6px 16px;border:1px solid var(--field);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+#notifyBtn{margin-top:12px;padding:6px 16px;border:1px solid var(--field);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
 .welcome{margin:16px 0 0;font-size:14px;line-height:1.8;color:var(--ink);opacity:.8}
 .midashi h1{margin:20px 0 0;font-size:40px;font-weight:300;letter-spacing:-.01em;line-height:1.2}
 
 .flash{margin:0 0 24px;padding:12px 16px;border-radius:8px;background:var(--soft);font-size:13px;font-weight:400}
-.flash.err{color:#a3403a;background:#fbf2f1}
+.flash.err{color:var(--err-ink);background:var(--err-bg)}
 
 .composer{display:grid;gap:12px;padding-bottom:40px;border-bottom:1px solid var(--field)}
 .composer.drag{background:var(--soft);outline:1px dashed var(--accent);outline-offset:8px}
-.composer input[type=text],.composer textarea{width:100%;padding:12px 14px;border:1px solid var(--field);border-radius:8px;background:#fff;color:inherit;font:inherit;font-size:16px}
+.composer input[type=text],.composer textarea{width:100%;padding:12px 14px;border:1px solid var(--field);border-radius:8px;background:var(--surface);color:inherit;font:inherit;font-size:16px}
 .composer input[type=text]:focus,.composer textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,118,168,.18)}
-.composer ::placeholder{color:#8e8e93}
+.composer ::placeholder{color:var(--placeholder)}
 .composer textarea{min-height:128px;resize:vertical}
 .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
 .row input{max-width:100%;color:var(--sub);font:inherit;font-size:12px}
-.row input::file-selector-button{margin-right:12px;padding:5px 14px;border:1px solid var(--field);border-radius:999px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.row input::file-selector-button{margin-right:12px;padding:5px 14px;border:1px solid var(--field);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
 #count{color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
-.send{margin-left:auto;padding:9px 32px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:400;letter-spacing:.06em;cursor:pointer}
-.send:hover{background:#3d648f}
+.send{margin-left:auto;padding:9px 32px;border:0;border-radius:999px;background:var(--accent-bg);color:#fff;font:inherit;font-size:14px;font-weight:400;letter-spacing:.06em;cursor:pointer}
+.send:hover{background:var(--accent-bg-hover)}
 .send:disabled{opacity:.5;cursor:default}
 .preview{justify-self:start;max-height:120px;max-width:100%;border-radius:8px}
 .preview[hidden]{display:none}
@@ -115,7 +117,7 @@ a{color:inherit;text-underline-offset:3px}
 .body a{color:var(--accent)}
 .post img{display:block;max-width:100%;max-height:280px;margin-top:16px;border-radius:8px}
 .removed{margin-top:12px;color:var(--sub);font-size:12px}
-.peek{position:absolute;z-index:20;width:min(360px,90vw);max-height:240px;overflow:hidden;padding:14px 18px;background:#fff;border:1px solid var(--field);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.1);pointer-events:none}
+.peek{position:absolute;z-index:20;width:min(360px,90vw);max-height:240px;overflow:hidden;padding:14px 18px;background:var(--surface);border:1px solid var(--field);border-radius:12px;box-shadow:0 8px 32px var(--shadow);pointer-events:none}
 .peek img{max-width:100%;max-height:90px}
 .more{margin-top:40px;text-align:center;color:var(--accent);font-size:13px;font-weight:400}
 .empty{padding:80px 0;text-align:center;color:var(--sub)}
@@ -322,5 +324,7 @@ a{color:inherit;text-underline-offset:3px}
   });
 })();
 </script>
+<!-- 日英・ホワイト/ダーク追従（親ページでの切替にも追従する） -->
+<script src="bbs-theme.js?v=20261223h"></script>
 </body>
 </html>

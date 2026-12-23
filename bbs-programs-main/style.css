@@ -30,3 +30,39 @@ iframe {
   max-width: none;
   padding-bottom: 0;
 }
+
+/* ===== フッター分だけiframeを縮める（2026-12-23 追記） ===== */
+.mainpage-margin {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.mainpage-margin iframe {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+.mainpage-margin .shr-site-footer {
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding: 16px 20px 14px;
+}
+.mainpage-margin .shr-site-footer nav {
+  margin-top: 8px;
+}
+.mainpage-margin .shr-site-footer__copy {
+  margin-top: 12px;
+}
+.mainpage-margin:has(> .shr-site-footer) {
+  padding-bottom: 0;
+}
+/* BBSではフッターを1〜2行に詰める */
+.mainpage-margin .shr-site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 28px;
+}
+.mainpage-margin .shr-site-footer__name { font-size: 16px; }
+.mainpage-margin .shr-site-footer nav { margin-top: 0; }
+.mainpage-margin .shr-site-footer__copy { margin-top: 0; }

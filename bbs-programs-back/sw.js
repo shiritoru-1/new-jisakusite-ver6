@@ -4,8 +4,9 @@ self.addEventListener('push', function (e) {
       .then(function (r) { return r.json(); })
       .catch(function () { return {}; })
       .then(function (p) {
-        return self.registration.showNotification('BBSに新しい書き込み', {
-          body: p.no ? p.no + ' ' + p.name + '：' + p.body : '新しい書き込みがあります',
+        var en = p.lang === 'en';
+        return self.registration.showNotification(en ? 'New post on the BBS' : 'BBSに新しい書き込み', {
+          body: p.no ? p.no + ' ' + p.name + (en ? ': ' : '：') + p.body : (en ? 'There is a new post.' : '新しい書き込みがあります'),
           tag: 'bbs',
           renotify: true,
           data: 'index.php' + (p.no ? '#p' + p.no : '')
