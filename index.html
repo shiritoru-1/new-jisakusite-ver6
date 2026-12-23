@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="./css/background.css">
-<link rel="stylesheet" href="./css/all.css">
-<link rel="stylesheet" href="./css/home-index.css">
+<link rel="stylesheet" href="./css/all.css?v=20261222i">
+<link rel="stylesheet" href="./css/home-index.css?v=20261222i">
 <link rel="script" href="./js/home-index.js">
 <meta property="og:image" content="https://shiritoru.com/ogp.png">
 <meta property="og:image:width" content="1200">
@@ -64,13 +64,26 @@
 
 <div class="mainpage-margin">
 
-<div class="yokonarabi">
-  <div class="box">あなたは</div>
-  <div class="box"><img src="https://www.f-counter.net/j/67/1785495514/" alt="アクセスカウンターの表示に失敗しました。広告ブロッカーなどが影響している可能性があります。他の環境で試してみてください。"></div>
-  <div class="box">番目の訪問者です！</div>
+<!-- アクセスカウンター（自前）ここから -->
+<link rel="stylesheet" href="./counter/counter.css?v=20261222m">
+<div class="shr-counter" data-shr-counter data-page="home" aria-busy="true" aria-label="アクセスカウンター">
+  <div class="shr-counter__main">
+    <span>あなたは</span>
+    <span class="shr-counter__digits" role="img" aria-label="読み込み中">
+      <span class="shr-counter__digit">-</span><span class="shr-counter__digit">-</span><span class="shr-counter__digit">-</span><span class="shr-counter__digit">-</span><span class="shr-counter__digit">-</span><span class="shr-counter__digit">-</span>
+    </span>
+    <span>番目の来場者です！</span>
+  </div>
+  <div class="shr-counter__bar-wrap">
+    <div class="shr-counter__bar" aria-hidden="true"><i></i></div>
+    <span class="shr-counter__bar-label" data-shr-bar-label>←1000アクセスまでの達成率</span>
+  </div>
+  <noscript><p>カウンターの表示にはJavaScriptが必要です。</p></noscript>
 </div>
+<script src="./counter/counter.js?v=20261223a" defer></script>
+<!-- アクセスカウンター（自前）ここまで -->
 
-<div class="yokonarabi">
+<div class="yokonarabi shr-counter-bbs">
   <div class="box">
     <span class="blink">キリ番文逃げ禁止！踏んだら</span>
   </div>
@@ -168,7 +181,8 @@
   <div class="row"><p class="genre">イベント技術</p><p class="items">PA音響 / 映像 / 照明</p></div>
 </div>
 
-<div class="midashi">
+<!-- ポップアップの表示きっかけ用に id="bbs-cta" を追加 -->
+<div class="midashi" id="bbs-cta">
   <h2>BBSにカキコしてくれ頼む</h2>
 </div>
 <P>書く人いないんですよ、まじでなんでもいいんで書き込んでください</P>
@@ -251,6 +265,93 @@
 </html>
 <!--このdivはmainpage-marginの閉じタグです。-->
 </div>
+
+<!-- ▼▼▼ BBS書き込み促進ポップアップ ここから ▼▼▼ -->
+<style>
+  #bbs-pop {
+    position: fixed; right: 24px; bottom: 24px; z-index: 10000;
+    width: min(300px, calc(100vw - 48px)); box-sizing: border-box;
+    background: #fff; color: #1d1d1f; border: 1px solid #1d1d1f; border-radius: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    -webkit-font-smoothing: antialiased; text-align: left;
+    opacity: 0; transform: translateY(6px); pointer-events: none;
+    transition: opacity .2s, transform .2s;
+  }
+  #bbs-pop.show { opacity: 1; transform: none; pointer-events: auto; }
+  #bbs-pop p {
+    margin: 0; padding: 20px 44px 18px 20px;
+    font-size: 15px; font-weight: 300; line-height: 1.7; letter-spacing: -0.01em;
+  }
+  #bbs-pop .x {
+    position: absolute; top: 12px; right: 16px; padding: 0;
+    background: none; border: 0; color: #86868b;
+    font-size: 18px; font-weight: 300; line-height: 1; cursor: pointer;
+  }
+  #bbs-pop .x:hover { color: #1d1d1f; }
+  #bbs-pop .go {
+    display: block; padding: 12px 20px; border-top: 1px solid #1d1d1f;
+    color: #1d1d1f; font-size: 15px; font-weight: 300; text-decoration: none;
+  }
+  #bbs-pop .go:hover { background: #1d1d1f; color: #fff; }
+  #bbs-pop .never {
+    display: block; width: 100%; padding: 9px 20px; text-align: left;
+    background: none; border: 0; border-top: 1px solid #1d1d1f; border-radius: 0;
+    color: #86868b; font: inherit; font-size: 13px; font-weight: 300; cursor: pointer;
+  }
+  #bbs-pop .never:hover { color: #1d1d1f; }
+</style>
+
+<div id="bbs-pop" role="dialog" aria-label="掲示板のご案内">
+  <button type="button" class="x" aria-label="閉じる">×</button>
+  <p>！突然なポップアップ！<br>BBS(掲示板)にカキコしてくれ。<br>全然書く人いないんですよ、まじでよろしくです。<br>おねがいです。本当に</p>
+  <a class="go" href="./bbs-programs-main/index.html">書き込む →</a>
+  <button type="button" class="never">今後表示しない</button>
+</div>
+
+<script>
+(function () {
+  var DEBUG = false;                   // 確認用：true で即表示（確認が終わったら false に戻す）
+  var TARGET_SELECTOR = '#bbs-cta';   // この要素が見えたら表示
+  var KEY = 'bbsPopupHidden';         // localStorageのキー
+  var DELAY_MS = 5000;                // 表示までの時間（ミリ秒）
+  var SNOOZE_DAYS = 1;                // 「あとで」後に再表示するまでの日数
+
+  var pop = document.getElementById('bbs-pop');
+  if (!pop) return;
+
+  // 非表示設定の確認（DEBUG中は無視）
+  if (!DEBUG) try {
+    var v = localStorage.getItem(KEY);
+    if (v === 'forever') return;
+    if (v && Date.now() < Number(v)) return;
+  } catch (e) {}
+
+  var shown = false;
+  function show() { if (shown) return; shown = true; pop.classList.add('show'); }
+  function hide() { pop.classList.remove('show'); }
+  function save(val) { try { localStorage.setItem(KEY, val); } catch (e) {} }
+  function snooze() { save(Date.now() + SNOOZE_DAYS * 864e5); }
+
+  // 指定秒数後、または「BBSにカキコしてくれ頼む」が見えたら表示
+  if (DEBUG) show();
+  setTimeout(show, DELAY_MS);
+  var target = document.querySelector(TARGET_SELECTOR);
+  if (target && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting) { show(); io.disconnect(); }
+    }, { threshold: 0.2 });
+    io.observe(target);
+  }
+
+  pop.querySelector('.go').addEventListener('click', snooze);
+  pop.querySelector('.x').onclick = function () { hide(); snooze(); };
+  pop.querySelector('.never').onclick = function () { hide(); save('forever'); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') hide();
+  });
+})();
+</script>
+<!-- ▲▲▲ BBS書き込み促進ポップアップ ここまで ▲▲▲ -->
 
 <!-- サイドバーの読み込み -->
 <script src="./sidebar/shr-sidebar.js" defer></script>
