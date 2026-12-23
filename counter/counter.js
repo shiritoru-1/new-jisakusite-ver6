@@ -104,6 +104,44 @@
     }
   }
 
+
+  /* 行事の日にだけ、BBS行の下にキリ番と同じ体裁で1行出す */
+  var EVENTS = [
+    // [開始月, 開始日, 終了月, 終了日, 日本語, 英語]
+    [1, 1, 1, 3, '(+_+)あけましておめでとう！', '(+_+) Happy New Year!'],
+    [2, 14, 2, 14, '(+_+)ハッピーバレンタイン！', "(+_+) Happy Valentine's Day!"],
+    [3, 14, 3, 14, '(+_+)ホワイトデーだね！', '(+_+) Happy White Day!'],
+    [7, 7, 7, 7, '(+_+)七夕だね！願い事した？', '(+_+) Tanabata! Made a wish?'],
+    [10, 31, 10, 31, '(+_+)ハッピーハロウィン！', '(+_+) Happy Halloween!'],
+    [12, 24, 12, 25, '(+_+)メリークリスマス！', '(+_+) Merry Christmas!'],
+    [12, 31, 12, 31, '(+_+)今年もありがとう！よいお年を！', '(+_+) Thanks for this year!']
+  ];
+  function seasonalText() {
+    var now = new Date();
+    var md = (now.getMonth() + 1) * 100 + now.getDate();
+    for (var i = 0; i < EVENTS.length; i++) {
+      var e = EVENTS[i];
+      if (md >= e[0] * 100 + e[1] && md <= e[2] * 100 + e[3]) {
+        return lang() === 'en' ? e[5] : e[4];
+      }
+    }
+    return null;
+  }
+  function renderSeasonal(el) {
+    var msg = seasonalText();
+    var scope = el.parentElement || document;
+    var existing = scope.querySelector('.shr-counter__seasonal');
+    if (!msg) { if (existing) existing.remove(); return; }
+    if (existing) { existing.textContent = msg; return; }
+    var p = document.createElement('p');
+    p.className = 'shr-counter__seasonal';
+    p.style.cssText = 'margin:4px 0 0;font-size:12px;line-height:1.6;color:#6e6e73;letter-spacing:0.02em;text-align:left;';
+    p.textContent = msg;
+    var anchor = scope.querySelector('.shr-counter__kiriban') || scope.querySelector('.shr-counter-bbs');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(p, anchor.nextSibling);
+    else el.appendChild(p);
+  }
+
   function render(el, data) {
     renderDigits(el, data.total);
     var bar = el.querySelector('.shr-counter__bar i');
@@ -115,6 +153,7 @@
     }
     renderMilestones(data.milestones);
     renderKiriban(el, data);
+    renderSeasonal(el);
     el.removeAttribute('aria-busy');
   }
 
@@ -123,6 +162,7 @@
     var lastData = null;
     var failed = false;
     window.addEventListener('shr:langchange', function () {
+      renderSeasonal(el);
       if (lastData) render(el, lastData);
       else if (failed) {
         var main = el.querySelector('.shr-counter__main');
