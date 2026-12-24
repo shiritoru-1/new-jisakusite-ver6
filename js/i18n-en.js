@@ -161,6 +161,25 @@ window.SHR_I18N_EN = {
     "Thank you so much for looking. I have nothing but gratitude.",
   "もう、本当にありがとうございます。": "Really, thank you.",
   "ではまたどこかで！": "See you somewhere, sometime!",
+  "お問い合わせ": "Contact",
+  "サイトへの感想や用事があれば、ここからどうぞ。返信がほしい場合はメールアドレスも書いてください。":
+    "Thoughts about the site, or anything else — send them from here. Add your email address if you'd like a reply.",
+  "名前（任意）": "Name (optional)",
+  "メールアドレス（任意）": "Email address (optional)",
+  "本文": "Message",
+  "送信する": "Send",
+  "送信中…": "Sending…",
+  "送信しました。ありがとうございます。": "Sent. Thank you!",
+  "送信を受け付けられませんでした。ページを再読み込みして、少し待ってから送ってください。":
+    "Your message couldn't be accepted. Please reload the page, wait a moment, and try again.",
+  "送信が続いているため、少し待ってから送ってください。":
+    "Too many messages in a row — please wait a bit and try again.",
+  "入力内容を確認してください。本文は必須です。":
+    "Please check your input. The message itself is required.",
+  "送信に失敗しました。時間をおいて、もう一度お試しください。":
+    "Sending failed. Please wait a while and try again.",
+  "お問い合わせフォームの送信にはJavaScriptが必要です。":
+    "JavaScript is needed to send the contact form.",
 
   /* ===== 相互リンク ===== */
   "相互リンク関係などなど": "Link exchange stuff",

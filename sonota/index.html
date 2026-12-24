@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* 表示前に保存済みの言語・テーマを当てる（初期値は日本語・ホワイト）。保存先はcookieとlocalStorageの両方で、どちらかに残っていれば拾う */(function(){function c(k){var m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}function g(k){try{return c(k)||localStorage.getItem(k)}catch(e){try{return c(k)}catch(e2){return null}}}var t=g('shr-theme'),l=g('shr-lang');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.lang=l==='en'?'en':'ja';})();</script>
-<link rel="stylesheet" href="../css/background.css?v=20261224a">
-<link rel="stylesheet" href="../css/all.css?v=20261224a">
-<link rel="stylesheet" href="style.css?v=20261224a">
+<link rel="stylesheet" href="../css/background.css?v=20261224b">
+<link rel="stylesheet" href="../css/all.css?v=20261224b">
+<link rel="stylesheet" href="style.css?v=20261224b">
 <meta property="og:image" content="https://shiritoru.com/ogp.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -26,6 +26,74 @@
 <p>本当に見ていただきありがとうございます。感謝という他ありません</p>
 <p>もう、本当にありがとうございます。</p>
 <p>ではまたどこかで！</p>
+
+<div class="midashi">
+  <h2>お問い合わせ</h2>
+</div>
+<p>サイトへの感想や用事があれば、ここからどうぞ。返信がほしい場合はメールアドレスも書いてください。</p>
+<form class="shr-contact" id="shr-contact-form" action="contact.php" method="post">
+  <input type="hidden" name="csrf" value="">
+  <span aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><input type="text" name="website" tabindex="-1" autocomplete="off"></span>
+  <label class="shr-contact__label" for="shr-contact-name">名前（任意）</label>
+  <input class="shr-contact__input" id="shr-contact-name" type="text" name="name" maxlength="100" autocomplete="name">
+  <label class="shr-contact__label" for="shr-contact-email">メールアドレス（任意）</label>
+  <input class="shr-contact__input" id="shr-contact-email" type="email" name="email" maxlength="254" autocomplete="email">
+  <label class="shr-contact__label" for="shr-contact-body">本文</label>
+  <textarea class="shr-contact__input" id="shr-contact-body" name="body" rows="6" maxlength="5000" required></textarea>
+  <button class="shr-contact__submit" type="submit">送信する</button>
+  <p class="shr-contact__result" id="shr-contact-result" aria-live="polite"></p>
+  <noscript><p class="shr-contact__result">お問い合わせフォームの送信にはJavaScriptが必要です。</p></noscript>
+</form>
+<script>
+(function () {
+  var form = document.getElementById('shr-contact-form');
+  var result = document.getElementById('shr-contact-result');
+  var submit = form.querySelector('.shr-contact__submit');
+  var MESSAGES = {
+    ok: '送信しました。ありがとうございます。',
+    bot: '送信を受け付けられませんでした。ページを再読み込みして、少し待ってから送ってください。',
+    wait: '送信が続いているため、少し待ってから送ってください。',
+    invalid: '入力内容を確認してください。本文は必須です。',
+    mail: '送信に失敗しました。時間をおいて、もう一度お試しください。'
+  };
+  function show(text) {
+    /* 新しいテキストノードで入れると日英切替（MutationObserver）にも追従する */
+    result.replaceChildren(document.createTextNode(text));
+  }
+  function fetchToken() {
+    return fetch('contact.php?action=token', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.csrf) form.elements.csrf.value = d.csrf;
+      })
+      .catch(function () { /* トークンが取れなければ送信時にエラー表示になる */ });
+  }
+  fetchToken();
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    submit.disabled = true;
+    show('送信中…');
+    fetch('contact.php', {
+      method: 'POST',
+      credentials: 'same-origin',
+      body: new FormData(form)
+    })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (d) {
+        if (d && d.ok) {
+          show(MESSAGES.ok);
+          form.reset();
+          fetchToken();
+        } else {
+          show(MESSAGES[(d && d.error) || 'mail'] || MESSAGES.mail);
+        }
+      })
+      .catch(function () { show(MESSAGES.mail); })
+      .finally(function () { submit.disabled = false; });
+  });
+})();
+</script>
+
 <p>© 2026~now shiritoru</p>
 
 </html>
@@ -33,9 +101,9 @@
 </div>
 
 <!-- サイドバーの読み込み -->
-<script src="../sidebar/shr-sidebar.js?v=20261224a" defer></script>
+<script src="../sidebar/shr-sidebar.js?v=20261224b" defer></script>
 <!-- 日英・ホワイト/ダーク切替とフッター -->
-<script src="../js/i18n-en.js?v=20261224a" defer></script>
-<script src="../js/site-controls.js?v=20261224a" defer></script>
+<script src="../js/i18n-en.js?v=20261224b" defer></script>
+<script src="../js/site-controls.js?v=20261224b" defer></script>
 </body> 
 </html>
