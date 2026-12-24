@@ -135,9 +135,9 @@ if (!contact_throttle()) {
 mb_language('Japanese');
 mb_internal_encoding('UTF-8');
 
-$subject = '【しりとるのホームページ】お問い合わせ';
+$subject = 'ホームページからお問い合わせだよ';
 $lines = [
-    'その他ページのお問い合わせフォームから送信されました。',
+    'その他ページのフォームから来たよ。',
     '',
     '名前: ' . ($name !== '' ? $name : '（未入力）'),
     'メールアドレス: ' . ($email !== '' ? $email : '（未入力）'),

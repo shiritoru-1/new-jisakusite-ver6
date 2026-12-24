@@ -161,25 +161,25 @@ window.SHR_I18N_EN = {
     "Thank you so much for looking. I have nothing but gratitude.",
   "もう、本当にありがとうございます。": "Really, thank you.",
   "ではまたどこかで！": "See you somewhere, sometime!",
-  "お問い合わせ": "Contact",
-  "サイトへの感想や用事があれば、ここからどうぞ。返信がほしい場合はメールアドレスも書いてください。":
-    "Thoughts about the site, or anything else — send them from here. Add your email address if you'd like a reply.",
-  "名前（任意）": "Name (optional)",
-  "メールアドレス（任意）": "Email address (optional)",
-  "本文": "Message",
-  "送信する": "Send",
-  "送信中…": "Sending…",
-  "送信しました。ありがとうございます。": "Sent. Thank you!",
-  "送信を受け付けられませんでした。ページを再読み込みして、少し待ってから送ってください。":
-    "Your message couldn't be accepted. Please reload the page, wait a moment, and try again.",
-  "送信が続いているため、少し待ってから送ってください。":
-    "Too many messages in a row — please wait a bit and try again.",
-  "入力内容を確認してください。本文は必須です。":
-    "Please check your input. The message itself is required.",
-  "送信に失敗しました。時間をおいて、もう一度お試しください。":
-    "Sending failed. Please wait a while and try again.",
-  "お問い合わせフォームの送信にはJavaScriptが必要です。":
-    "JavaScript is needed to send the contact form.",
+  "なんかあったらここからどうぞ": "Got something to say? Right this way",
+  "感想とか用事とか、なんでもどうぞ。返事がほしいときはメールアドレスも書いといてね。":
+    "Thoughts, questions, whatever — drop them here. Leave your email if you want a reply.",
+  "名前（書かなくてもいいよ）": "Name (only if you feel like it)",
+  "メールアドレス（返事ほしい人だけ）": "Email (only if you want a reply)",
+  "ここに書いてね": "Write it here",
+  "送る": "Send it",
+  "送ってるよ…": "Sending…",
+  "送れたよ。ありがとう！": "Sent! Thanks!",
+  "あれ、うまく受け取れなかった。ページを再読み込みして、ちょっと待ってからもう一回送ってみて。":
+    "Hmm, that didn't go through. Reload the page, wait a sec, and try again.",
+  "ちょっと送りすぎかも。少し待ってからまたどうぞ。":
+    "That's a lot of messages — give it a little break and try again.",
+  "どこか変かも。書くところだけは埋めてね。":
+    "Something looks off. The message part is the only must.",
+  "ごめん、送れなかった。少し時間をおいてもう一回試してみて。":
+    "Sorry, it didn't send. Wait a bit and try again.",
+  "このフォームはJavaScriptがオンじゃないと送れないみたい。":
+    "This form needs JavaScript turned on to send.",
 
   /* ===== 相互リンク ===== */
   "相互リンク関係などなど": "Link exchange stuff",

@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* 表示前に保存済みの言語・テーマを当てる（初期値は日本語・ホワイト）。保存先はcookieとlocalStorageの両方で、どちらかに残っていれば拾う */(function(){function c(k){var m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}function g(k){try{return c(k)||localStorage.getItem(k)}catch(e){try{return c(k)}catch(e2){return null}}}var t=g('shr-theme'),l=g('shr-lang');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.lang=l==='en'?'en':'ja';})();</script>
-<link rel="stylesheet" href="../css/background.css?v=20261224b">
-<link rel="stylesheet" href="../css/all.css?v=20261224b">
-<link rel="stylesheet" href="style.css?v=20261224b">
+<link rel="stylesheet" href="../css/background.css?v=20261224c">
+<link rel="stylesheet" href="../css/all.css?v=20261224c">
+<link rel="stylesheet" href="style.css?v=20261224c">
 <meta property="og:image" content="https://shiritoru.com/ogp.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -28,21 +28,21 @@
 <p>ではまたどこかで！</p>
 
 <div class="midashi">
-  <h2>お問い合わせ</h2>
+  <h2>なんかあったらここからどうぞ</h2>
 </div>
-<p>サイトへの感想や用事があれば、ここからどうぞ。返信がほしい場合はメールアドレスも書いてください。</p>
+<p>感想とか用事とか、なんでもどうぞ。返事がほしいときはメールアドレスも書いといてね。</p>
 <form class="shr-contact" id="shr-contact-form" action="contact.php" method="post">
   <input type="hidden" name="csrf" value="">
   <span aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><input type="text" name="website" tabindex="-1" autocomplete="off"></span>
-  <label class="shr-contact__label" for="shr-contact-name">名前（任意）</label>
+  <label class="shr-contact__label" for="shr-contact-name">名前（書かなくてもいいよ）</label>
   <input class="shr-contact__input" id="shr-contact-name" type="text" name="name" maxlength="100" autocomplete="name">
-  <label class="shr-contact__label" for="shr-contact-email">メールアドレス（任意）</label>
+  <label class="shr-contact__label" for="shr-contact-email">メールアドレス（返事ほしい人だけ）</label>
   <input class="shr-contact__input" id="shr-contact-email" type="email" name="email" maxlength="254" autocomplete="email">
-  <label class="shr-contact__label" for="shr-contact-body">本文</label>
+  <label class="shr-contact__label" for="shr-contact-body">ここに書いてね</label>
   <textarea class="shr-contact__input" id="shr-contact-body" name="body" rows="6" maxlength="5000" required></textarea>
-  <button class="shr-contact__submit" type="submit">送信する</button>
+  <button class="shr-contact__submit" type="submit">送る</button>
   <p class="shr-contact__result" id="shr-contact-result" aria-live="polite"></p>
-  <noscript><p class="shr-contact__result">お問い合わせフォームの送信にはJavaScriptが必要です。</p></noscript>
+  <noscript><p class="shr-contact__result">このフォームはJavaScriptがオンじゃないと送れないみたい。</p></noscript>
 </form>
 <script>
 (function () {
@@ -50,11 +50,11 @@
   var result = document.getElementById('shr-contact-result');
   var submit = form.querySelector('.shr-contact__submit');
   var MESSAGES = {
-    ok: '送信しました。ありがとうございます。',
-    bot: '送信を受け付けられませんでした。ページを再読み込みして、少し待ってから送ってください。',
-    wait: '送信が続いているため、少し待ってから送ってください。',
-    invalid: '入力内容を確認してください。本文は必須です。',
-    mail: '送信に失敗しました。時間をおいて、もう一度お試しください。'
+    ok: '送れたよ。ありがとう！',
+    bot: 'あれ、うまく受け取れなかった。ページを再読み込みして、ちょっと待ってからもう一回送ってみて。',
+    wait: 'ちょっと送りすぎかも。少し待ってからまたどうぞ。',
+    invalid: 'どこか変かも。書くところだけは埋めてね。',
+    mail: 'ごめん、送れなかった。少し時間をおいてもう一回試してみて。'
   };
   function show(text) {
     /* 新しいテキストノードで入れると日英切替（MutationObserver）にも追従する */
@@ -72,7 +72,7 @@
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     submit.disabled = true;
-    show('送信中…');
+    show('送ってるよ…');
     fetch('contact.php', {
       method: 'POST',
       credentials: 'same-origin',
@@ -101,9 +101,9 @@
 </div>
 
 <!-- サイドバーの読み込み -->
-<script src="../sidebar/shr-sidebar.js?v=20261224b" defer></script>
+<script src="../sidebar/shr-sidebar.js?v=20261224c" defer></script>
 <!-- 日英・ホワイト/ダーク切替とフッター -->
-<script src="../js/i18n-en.js?v=20261224b" defer></script>
-<script src="../js/site-controls.js?v=20261224b" defer></script>
+<script src="../js/i18n-en.js?v=20261224c" defer></script>
+<script src="../js/site-controls.js?v=20261224c" defer></script>
 </body> 
 </html>

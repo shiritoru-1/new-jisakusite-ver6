@@ -473,7 +473,7 @@ html[data-theme="dark"] .qa-table .q {
   padding: 0;
   background: none;
   border: 0;
-  border-radius: 0;
+  border-radius: 12px;
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -653,11 +653,11 @@ html[data-theme="dark"] .qa-table .q {
 .shr-contact {
   position: relative;
   max-width: 560px;
-  margin-top: 18px;
+  margin-top: 22px;
 }
 .shr-contact__label {
   display: block;
-  margin-top: 16px;
+  margin-top: 20px;
   font-size: 13px;
   font-weight: 300;
   letter-spacing: 0.02em;
@@ -666,15 +666,15 @@ html[data-theme="dark"] .qa-table .q {
 .shr-contact__input {
   display: block;
   width: 100%;
-  margin-top: 6px;
-  padding: 8px 10px;
+  margin-top: 8px;
+  padding: 10px 14px;
   font: inherit;
   font-size: 15px;
   font-weight: 300;
   color: var(--shr-ink);
   background: var(--shr-bg);
   border: 1px solid var(--shr-line-soft);
-  border-radius: 0;
+  border-radius: 12px;
 }
 .shr-contact__input:focus {
   outline: none;
@@ -685,28 +685,28 @@ textarea.shr-contact__input {
   line-height: 1.7;
 }
 .shr-contact__submit {
-  margin-top: 18px;
-  padding: 6px 2px;
+  margin-top: 22px;
+  padding: 8px 22px;
   font: inherit;
   font-size: 15px;
   font-weight: 300;
   color: var(--shr-ink);
   background: none;
-  border: none;
-  border-bottom: 1px solid var(--shr-line);
+  border: 1px solid var(--shr-line-soft);
+  border-radius: 999px;
   cursor: pointer;
 }
 .shr-contact__submit:hover {
   color: var(--shr-sub);
-  border-bottom-color: var(--shr-sub);
+  border-color: var(--shr-line);
 }
 .shr-contact__submit:disabled {
   color: var(--shr-faint);
-  border-bottom-color: var(--shr-line-soft);
+  border-color: var(--shr-line-soft);
   cursor: default;
 }
 .shr-contact__result {
-  margin-top: 12px;
+  margin-top: 14px;
   font-size: 13px;
   font-weight: 300;
   line-height: 1.7;
