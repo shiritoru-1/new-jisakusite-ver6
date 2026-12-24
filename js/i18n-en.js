@@ -77,14 +77,6 @@ window.SHR_I18N_EN = {
   "この先のリンクの内容を読んで！！": "Read what's on the other side of this link!!",
   "相互リンクの画像とか入ってるから！！": "The link banner and stuff are in there!!",
   "ここまでの道のり": "The road so far",
-  "さいきんの更新": "Recent updates",
-  "このサイトのソースを置いているGitHubへの、さいきんのプッシュです。":
-    "Recent pushes to the GitHub repo where this site's source lives.",
-  "GitHubから読み込み中…": "Loading from GitHub…",
-  "コミット一覧の表示にはJavaScriptが必要です。":
-    "JavaScript is needed to show the commit list.",
-  "GitHubでリポジトリを見る（shiritoru-1/new-jisakusite-ver6）":
-    "View the repository on GitHub (shiritoru-1/new-jisakusite-ver6)",
   "どうも画面の前にいるそこの方": "Well then, you there in front of the screen —",
   "最後まで見ていただきありがとうございました。": "thanks for reading all the way to the end.",
   "感謝": "Thanks",
