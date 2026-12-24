@@ -712,3 +712,112 @@ textarea.shr-contact__input {
   line-height: 1.7;
   color: var(--shr-sub);
 }
+
+/* ===== GitHubプッシュ状況（トップページ「さいきんの更新」、2026-12-24 追記） =====
+   access-history / my-skills と同じく、細い区切り線と軽い文字だけ。
+   色は --shr-* 変数なのでダークモードにもそのまま追従する。 */
+.shr-github {
+  max-width: 680px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-weight: 300;
+  color: var(--shr-ink);
+  -webkit-font-smoothing: antialiased;
+}
+.shr-github__note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--shr-sub);
+}
+.shr-github__latest {
+  margin: 18px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  letter-spacing: -0.01em;
+}
+.shr-github__status {
+  margin: 18px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--shr-sub);
+}
+.shr-github__list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.shr-github__row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 4px 18px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--shr-line-faint);
+}
+.shr-github__row:first-child {
+  border-top: 1px solid var(--shr-line-soft);
+}
+.shr-github__date {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--shr-faint);
+  white-space: nowrap;
+}
+.shr-github__message {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--shr-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.shr-github__message:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.shr-github__sha {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--shr-faint);
+  white-space: nowrap;
+}
+.shr-github__repo {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.shr-github__repo a {
+  color: var(--shr-sub);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.shr-github__repo a:hover {
+  color: var(--shr-ink);
+}
+/* ダーク時のリンク青（all.css の a 指定）に引っ張られないようにする */
+html[data-theme="dark"] .shr-github__message {
+  color: var(--shr-ink);
+}
+html[data-theme="dark"] .shr-github__repo a {
+  color: var(--shr-sub);
+}
+html[data-theme="dark"] .shr-github__repo a:hover {
+  color: var(--shr-ink);
+}
+@media (max-width: 560px) {
+  .shr-github__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 9px 0;
+  }
+  .shr-github__date {
+    grid-column: 1 / -1;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .shr-github__message {
+    font-size: 14px;
+  }
+}
