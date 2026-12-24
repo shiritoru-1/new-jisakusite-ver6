@@ -1,6 +1,6 @@
 <?php
-session_start();
 require __DIR__ . '/lib.php';
+bbs_session_start();
 require __DIR__ . '/push.php';
 
 if (isset($_GET['logout'])) {

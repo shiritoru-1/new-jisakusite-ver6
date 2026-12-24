@@ -1,6 +1,6 @@
 <?php
-session_start();
 require __DIR__ . '/lib.php';
+bbs_session_start();
 require __DIR__ . '/push.php';
 
 function flash(string $type, string $msg): void
@@ -29,6 +29,16 @@ function opt(string $key, $default = null)
 // ----- 書き込み処理 -----
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $now = time();
+    // bot・偽造投稿対策: CSRFトークン、honeypot、表示直後の投稿拒否
+    $tokenOk = !empty($_SESSION['post_csrf'])
+        && hash_equals($_SESSION['post_csrf'], (string)($_POST['csrf'] ?? ''));
+    $honeypotOk = trim((string)($_POST['website'] ?? '')) === '';
+    $tooFast = $now - (int)($_SESSION['form_shown_at'] ?? 0) < 2;
+    if (!$tokenOk || !$honeypotOk || $tooFast) {
+        flash('err', '投稿を受け付けられませんでした。ページを再読み込みして、少し待ってから書き込んでください');
+        header('Location: index.php#form');
+        exit;
+    }
     $wait = cfg('post_interval_sec') - ($now - ($_SESSION['last_post'] ?? 0));
     if ($wait <= 0) {
         $wait = ip_throttle();   // Cookieを使わない連投も止める
@@ -54,6 +64,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     header('Location: index.php#form');
     exit;
 }
+
+if (empty($_SESSION['post_csrf'])) {
+    $_SESSION['post_csrf'] = bin2hex(random_bytes(16));
+}
+$_SESSION['form_shown_at'] = time();
 
 // ----- 表示データ（新しい投稿を上に） -----
 $flash = $_SESSION['flash'] ?? null;
@@ -144,6 +159,8 @@ a{color:inherit;text-underline-offset:3px}
 
   <form class="composer" id="form" method="post" action="index.php" enctype="multipart/form-data">
     <input type="hidden" name="push_ep">
+    <input type="hidden" name="csrf" value="<?= h($_SESSION['post_csrf']) ?>">
+    <span aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><input type="text" name="website" tabindex="-1" autocomplete="off"></span>
     <input type="text" name="name" maxlength="20" placeholder="名無しさん" aria-label="名前">
     <textarea name="body" required maxlength="1000" placeholder="本文" aria-label="本文"></textarea>
     <img class="preview" id="preview" alt="添付画像のプレビュー" hidden>

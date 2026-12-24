@@ -71,6 +71,8 @@
     '過去の書き込みも表示': 'Show older posts too',
     '最新の書き込みだけ表示': 'Show only the latest posts',
     '書き込みました': 'Posted.',
+    '投稿を受け付けられませんでした。ページを再読み込みして、少し待ってから書き込んでください':
+      'Your post could not be accepted. Please reload the page, wait a moment, and try again.',
 
     /* --- admin.php（ログイン含む） --- */
     'BBS 管理': 'BBS Admin',

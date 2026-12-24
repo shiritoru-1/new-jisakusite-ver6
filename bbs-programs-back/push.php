@@ -136,12 +136,38 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
             http_response_code(400);
             exit('{}');
         }
-        with_lock(function () use ($url, $in) {
-            $subs = array_values(array_diff(push_read('subs'), [$url]));
-            if (empty($in['remove'])) $subs[] = $url;
-            push_write('subs', array_slice($subs, -500));
+        // 購読枠の占有防止: 同じIPからの新規登録は5件まで、全体上限でも既存購読者を押し出さない
+        $ipKey = substr(hash_hmac('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? ''), cfg('id_secret') . 'pushsub'), 0, 16);
+        $result = with_lock(function () use ($url, $in, $ipKey) {
+            $subs = push_read('subs');
+            $owners = push_read('subs_ip');   // endpointのハッシュ => [IPハッシュ, 登録時刻]
+            $epKey = hash('sha256', $url);
+            if (!empty($in['remove'])) {
+                unset($owners[$epKey]);
+                push_write('subs', array_values(array_diff($subs, [$url])));
+                push_write('subs_ip', $owners);
+                return 200;
+            }
+            if (in_array($url, $subs, true)) {
+                $owners[$epKey] = [$ipKey, $owners[$epKey][1] ?? time()];
+                push_write('subs_ip', $owners);
+                return 200;
+            }
+            $mine = 0;
+            foreach ($owners as $o) {
+                if (($o[0] ?? '') === $ipKey) $mine++;
+            }
+            if ($mine >= 5 || count($subs) >= 500) {
+                return 429;
+            }
+            $subs[] = $url;
+            $owners[$epKey] = [$ipKey, time()];
+            push_write('subs', $subs);
+            push_write('subs_ip', $owners);
+            return 200;
         });
-        echo '{"ok":true}';
+        http_response_code($result);
+        echo $result === 200 ? '{"ok":true}' : '{}';
     } else {
         http_response_code(400);
         echo '{}';

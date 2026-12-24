@@ -16,6 +16,24 @@ function cfg(string $key)
     return $GLOBALS['config'][$key];
 }
 
+// セッションcookieの属性を明示する（httpsのときだけSecureを付ける）
+function bbs_session_start(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
+    }
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $https,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
+
 function ensure_dirs(): void
 {
     if (!is_dir(BBS_DATA_DIR)) {
@@ -232,6 +250,71 @@ function strip_png_metadata(string $d): string
     return $out;
 }
 
+
+// GIFからコメント・XMP等のメタデータを削除（アニメーションのループ指定は残す）
+function strip_gif_metadata(string $d): string
+{
+    $fail = fn () => throw new BbsException('画像を処理できませんでした');
+    $len = strlen($d);
+    if ($len < 13 || !in_array(substr($d, 0, 6), ['GIF87a', 'GIF89a'], true)) $fail();
+    $i = 13;
+    if (ord($d[10]) & 0x80) {
+        $i += 3 * (2 << (ord($d[10]) & 0x07));   // グローバルカラーテーブル
+    }
+    if ($i > $len) $fail();
+    $out = substr($d, 0, $i);
+    $subBlocks = function () use (&$i, $d, $len, $fail): string {
+        $buf = '';
+        while (true) {
+            if ($i >= $len) $fail();
+            $n = ord($d[$i]);
+            $buf .= $d[$i];
+            $i++;
+            if ($n === 0) break;
+            if ($i + $n > $len) $fail();
+            $buf .= substr($d, $i, $n);
+            $i += $n;
+        }
+        return $buf;
+    };
+    while ($i < $len) {
+        $b = ord($d[$i]);
+        if ($b === 0x3B) {                        // 終端
+            $out .= $d[$i];
+            break;
+        }
+        if ($b === 0x21) {                        // 拡張ブロック
+            if ($i + 2 > $len) $fail();
+            $label = ord($d[$i + 1]);
+            $start = $i;
+            $i += 2;
+            $body = $subBlocks();
+            $keep = $label === 0xF9;              // 描画制御（透過・待ち時間）は残す
+            if ($label === 0xFF && preg_match('/^(NETSCAPE2\.0|ANIMEXTS1\.0)/', substr($body, 1))) {
+                $keep = true;                     // ループ指定は残す（XMP等は落とす）
+            }
+            if ($keep) $out .= substr($d, $start, $i - $start);
+            continue;
+        }
+        if ($b === 0x2C) {                        // 画像ブロック
+            if ($i + 10 > $len) $fail();
+            $start = $i;
+            $packed = ord($d[$i + 9]);
+            $i += 10;
+            if ($packed & 0x80) {
+                $i += 3 * (2 << ($packed & 0x07));   // ローカルカラーテーブル
+            }
+            if ($i >= $len) $fail();
+            $i++;                                 // LZW最小コードサイズ
+            $subBlocks();
+            $out .= substr($d, $start, $i - $start);
+            continue;
+        }
+        $fail();
+    }
+    return $out;
+}
+
 // ----- IPアドレスごとの連投制限（IPそのものは保存せず、ハッシュだけ使う） -----
 // 許可されたら0を返して記録する。制限中なら待つべき秒数を返す
 function ip_throttle(): int
@@ -291,6 +374,8 @@ function store_image(array $file): string
         $data = strip_jpeg_metadata($data);
     } elseif ($info['mime'] === 'image/png') {
         $data = strip_png_metadata($data);
+    } elseif ($info['mime'] === 'image/gif') {
+        $data = strip_gif_metadata($data);
     }
     $name = bin2hex(random_bytes(16)) . '.' . $types[$info['mime']];
     ensure_dirs();
